@@ -17,10 +17,12 @@ void main() {
     );
     // Not pumpAndSettle: the market feed's periodic timer keeps
     // scheduling frames forever by design, so "settle" never happens.
-    // A couple of pumps is enough to flush the bootstrap future and the
-    // first frame.
+    // Pump past the bootstrap future, the first frame, and the row
+    // list's staggered entrance animation (up to ~35ms * 9 rows + a
+    // 380ms fade/slide) so no Future.delayed timers are left pending
+    // when the test ends.
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Live Prices'), findsOneWidget);
     expect(find.text('RELIA'), findsOneWidget);

@@ -17,7 +17,11 @@ import 'package:trading_app/features/trading/domain/order_validator.dart';
 /// `/ticket/:symbol?side=buy` — deep-linkable, pre-fillable from a
 /// watchlist row (side defaults to buy) or a holdings row (side=sell).
 class TicketScreen extends ConsumerStatefulWidget {
-  const TicketScreen({super.key, required this.symbol, required this.initialSide});
+  const TicketScreen({
+    super.key,
+    required this.symbol,
+    required this.initialSide,
+  });
 
   final String symbol;
   final OrderSide initialSide;
@@ -43,14 +47,14 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
   Widget build(BuildContext context) {
     final quote = ref.watch(quoteProvider(widget.symbol));
     final wallet = ref.watch(walletControllerProvider);
-    final holding = ref.watch(holdingsControllerProvider.select(
-      (holdings) {
+    final holding = ref.watch(
+      holdingsControllerProvider.select((holdings) {
         for (final h in holdings) {
           if (h.symbol == widget.symbol) return h;
         }
         return null;
-      },
-    ));
+      }),
+    );
     final stock = stockFor(widget.symbol);
 
     if (quote == null) {
@@ -66,15 +70,24 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       holding: holding,
       symbol: widget.symbol,
     );
-    final errorText = _qtyController.text.isEmpty ? null : validation.failureOrNull?.message;
+    final errorText = _qtyController.text.isEmpty
+        ? null
+        : validation.failureOrNull?.message;
     final canSubmit = _qtyController.text.isNotEmpty && validation.isSuccess;
-    final sideColor = _side == OrderSide.buy ? context.gainColor : context.lossColor;
+    final sideColor = _side == OrderSide.buy
+        ? context.gainColor
+        : context.lossColor;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Trade')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxxl),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.xxxl,
+          ),
           children: [
             Card(
               child: Padding(
@@ -87,11 +100,17 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(widget.symbol, style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            widget.symbol,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                           Text(
                             stock.name,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                                 ),
                           ),
                         ],
@@ -119,11 +138,20 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
             const SizedBox(height: AppSpacing.lg),
             SegmentedButton<OrderSide>(
               segments: const [
-                ButtonSegment(value: OrderSide.buy, label: Text('Buy'), icon: Icon(Icons.add_rounded)),
-                ButtonSegment(value: OrderSide.sell, label: Text('Sell'), icon: Icon(Icons.remove_rounded)),
+                ButtonSegment(
+                  value: OrderSide.buy,
+                  label: Text('Buy'),
+                  icon: Icon(Icons.add_rounded),
+                ),
+                ButtonSegment(
+                  value: OrderSide.sell,
+                  label: Text('Sell'),
+                  icon: Icon(Icons.remove_rounded),
+                ),
               ],
               selected: {_side},
-              onSelectionChanged: (selection) => setState(() => _side = selection.first),
+              onSelectionChanged: (selection) =>
+                  setState(() => _side = selection.first),
               style: SegmentedButton.styleFrom(
                 selectedBackgroundColor: sideColor.withValues(alpha: 0.14),
                 selectedForegroundColor: sideColor,
@@ -162,7 +190,9 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                       child: Divider(height: 1),
                     ),
                     _SummaryRow(
-                      label: _side == OrderSide.buy ? 'Available balance' : 'Shares held',
+                      label: _side == OrderSide.buy
+                          ? 'Available balance'
+                          : 'Shares held',
                       value: _side == OrderSide.buy
                           ? AppFormatters.money(wallet.balance)
                           : '${holding?.qty ?? 0}',
@@ -174,7 +204,10 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
             const SizedBox(height: AppSpacing.xxl),
             FilledButton(
               onPressed: canSubmit ? () => _submit(context) : null,
-              style: FilledButton.styleFrom(backgroundColor: sideColor, disabledBackgroundColor: null),
+              style: FilledButton.styleFrom(
+                backgroundColor: sideColor,
+                disabledBackgroundColor: null,
+              ),
               child: Text('${_side.label} ${widget.symbol}'),
             ),
           ],
@@ -184,17 +217,17 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
   }
 
   void _submit(BuildContext context) {
-    final result = ref.read(tradeControllerProvider).submit(
-          symbol: widget.symbol,
-          side: _side,
-          qty: _qty,
-        );
+    final result = ref
+        .read(tradeControllerProvider)
+        .submit(symbol: widget.symbol, side: _side, qty: _qty);
     result.fold(
       (fill) => context.pushReplacement('/confirmation', extra: fill),
       (failure) => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
           content: Text(failure.message),
         ),
       ),
@@ -203,7 +236,11 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
 }
 
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.label, required this.value, this.emphasize = false});
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
 
   final String label;
   final String value;
@@ -217,14 +254,16 @@ class _SummaryRow extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         Text(
           value,
           style: emphasize
               ? Theme.of(context).textTheme.titleMedium
-              : Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              : Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
       ],
     );
