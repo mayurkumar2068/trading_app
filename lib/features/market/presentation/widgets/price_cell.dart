@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/direction_pill.dart';
 import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/features/market/application/market_providers.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/market/presentation/widgets/flash_box.dart';
 
 /// LTP + change/change%, live, for one [symbol].
@@ -26,36 +25,29 @@ class PriceCell extends ConsumerWidget {
     final quote = ref.watch(quoteProvider(symbol));
     if (quote == null) return const SizedBox.shrink();
 
-    final color = switch (quote.direction) {
-      Direction.up => AppColors.gain,
-      Direction.down => AppColors.loss,
-      Direction.flat => AppColors.flat,
-    };
-    final arrow = switch (quote.direction) {
-      Direction.up => '▲',
-      Direction.down => '▼',
-      Direction.flat => '',
-    };
-
     return RepaintBoundary(
       child: FlashBox(
         tickId: quote.tickId,
         direction: quote.direction,
+        borderRadius: BorderRadius.circular(10),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 AppFormatters.money(quote.ltp),
-                style: dense
-                    ? Theme.of(context).textTheme.bodyLarge
-                    : Theme.of(context).textTheme.titleMedium,
+                style: (dense
+                        ? Theme.of(context).textTheme.bodyLarge
+                        : Theme.of(context).textTheme.titleMedium)
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
-              Text(
-                '$arrow ${AppFormatters.signedMoney(quote.change)} (${AppFormatters.percent(quote.changePct)})',
-                style: TextStyle(color: color, fontSize: 12),
+              const SizedBox(height: 4),
+              DirectionPill(
+                change: quote.change,
+                changePct: quote.changePct,
+                dense: true,
               ),
             ],
           ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
 
@@ -17,15 +19,22 @@ class LivePricesScreen extends ConsumerWidget {
         title: const Text('Live Prices'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.tune),
+            icon: const Icon(Icons.tune_rounded),
             tooltip: 'Debug settings',
             onPressed: () => context.push('/debug-settings'),
           ),
+          const SizedBox(width: AppSpacing.sm),
         ],
       ),
-      body: ListView.builder(
+      body: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xxxl,
+        ),
         itemCount: kSeedStocks.length,
-        itemExtent: 76,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) => _LiveRow(stock: kSeedStocks[index]),
       ),
     );
@@ -42,28 +51,36 @@ class _LiveRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => context.push('/ticket/${stock.symbol}'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(stock.symbol, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(
-                    stock.name,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: () => context.push('/ticket/${stock.symbol}'),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              SymbolAvatar(symbol: stock.symbol),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(stock.symbol, style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      stock.name,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            PriceCell(symbol: stock.symbol),
-          ],
+              PriceCell(symbol: stock.symbol),
+            ],
+          ),
         ),
       ),
     );
