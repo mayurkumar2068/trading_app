@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trading_app/app/page_transitions.dart';
 import 'package:trading_app/features/market/presentation/live_prices_screen.dart';
 import 'package:trading_app/features/portfolio/presentation/holdings_screen.dart';
 import 'package:trading_app/features/settings/presentation/debug_settings_screen.dart';
@@ -18,45 +19,70 @@ GoRouter _buildRouter() {
     initialLocation: '/prices',
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => _RootShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            _RootShell(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/prices', builder: (context, state) => const LivePricesScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/watchlists',
-              builder: (context, state) => const WatchlistsScreen(),
-              routes: [
-                GoRoute(
-                  path: ':id',
-                  builder: (context, state) => WatchlistDetailScreen(
-                    watchlistId: state.pathParameters['id']!,
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/prices',
+                builder: (context, state) => const LivePricesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/watchlists',
+                builder: (context, state) => const WatchlistsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    pageBuilder: (context, state) => fadeSlideUpPage(
+                      state: state,
+                      child: WatchlistDetailScreen(
+                        watchlistId: state.pathParameters['id']!,
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/holdings', builder: (context, state) => const HoldingsScreen()),
-          ]),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/holdings',
+                builder: (context, state) => const HoldingsScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
         path: '/ticket/:symbol',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final symbol = state.pathParameters['symbol']!;
-          final side = state.uri.queryParameters['side'] == 'sell' ? OrderSide.sell : OrderSide.buy;
-          return TicketScreen(symbol: symbol, initialSide: side);
+          final side = state.uri.queryParameters['side'] == 'sell'
+              ? OrderSide.sell
+              : OrderSide.buy;
+          return fadeSlideUpPage(
+            state: state,
+            child: TicketScreen(symbol: symbol, initialSide: side),
+          );
         },
       ),
       GoRoute(
         path: '/confirmation',
-        builder: (context, state) => ConfirmationScreen(fill: state.extra! as Fill),
+        pageBuilder: (context, state) => fadeSlideUpPage(
+          state: state,
+          child: ConfirmationScreen(fill: state.extra! as Fill),
+        ),
       ),
       GoRoute(
         path: '/debug-settings',
-        builder: (context, state) => const DebugSettingsScreen(),
+        pageBuilder: (context, state) =>
+            fadeSlideUpPage(state: state, child: const DebugSettingsScreen()),
       ),
     ],
   );
