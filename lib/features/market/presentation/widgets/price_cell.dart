@@ -38,10 +38,18 @@ class PriceCell extends ConsumerWidget {
             children: [
               Text(
                 AppFormatters.money(quote.ltp),
-                style: (dense
-                        ? Theme.of(context).textTheme.bodyLarge
-                        : Theme.of(context).textTheme.titleMedium)
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                // Deliberately not animated: this updates multiple times
+                // a second at higher tick rates, and a counting-digit
+                // animation on a value that fast reads as jittery, not
+                // premium. Real trading apps (Zerodha, Robinhood,
+                // Coinbase) swap the number instantly and let a colour
+                // flash carry the "it moved" signal — that's FlashBox's
+                // job, not this text's.
+                style:
+                    (dense
+                            ? Theme.of(context).textTheme.bodyLarge
+                            : Theme.of(context).textTheme.titleMedium)
+                        ?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               DirectionPill(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/fade_slide_in.dart';
+import 'package:trading_app/app/widgets/pressable_scale.dart';
 import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
@@ -35,7 +37,11 @@ class LivePricesScreen extends ConsumerWidget {
         ),
         itemCount: kSeedStocks.length,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-        itemBuilder: (context, index) => _LiveRow(stock: kSeedStocks[index]),
+        itemBuilder: (context, index) => FadeSlideIn(
+          key: ValueKey(kSeedStocks[index].symbol),
+          delay: Duration(milliseconds: 35 * index),
+          child: _LiveRow(stock: kSeedStocks[index]),
+        ),
       ),
     );
   }
@@ -51,10 +57,9 @@ class _LiveRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () => context.push('/ticket/${stock.symbol}'),
+    return PressableScale(
+      onTap: () => context.push('/ticket/${stock.symbol}'),
+      child: Card(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
@@ -66,13 +71,16 @@ class _LiveRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(stock.symbol, style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                      stock.symbol,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       stock.name,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
