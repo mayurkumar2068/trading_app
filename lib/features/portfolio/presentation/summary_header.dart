@@ -15,46 +15,63 @@ class SummaryHeader extends ConsumerWidget {
     final (invested, current) = ref.watch(portfolioTotalsProvider);
     final pnl = current - invested;
     final pnlPct = invested.isZero ? 0.0 : pnl.paise / invested.paise * 100;
-    final color = pnl.isNegative ? AppColors.loss : (pnl.isPositive ? AppColors.gain : AppColors.flat);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Card(
-      margin: const EdgeInsets.all(16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(child: _Stat(label: 'Invested', value: AppFormatters.money(invested))),
-            Expanded(child: _Stat(label: 'Current value', value: AppFormatters.money(current))),
-            Expanded(
-              child: _Stat(
-                label: 'Total P&L',
-                value: '${AppFormatters.signedMoney(pnl)}\n(${AppFormatters.percent(pnlPct)})',
-                color: color,
-              ),
-            ),
-          ],
+    return Container(
+      margin: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? const [Color(0xFF312E81), Color(0xFF1E1B4B)]
+              : const [Color(0xFF4F46E5), Color(0xFF6366F1)],
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.brand.withValues(alpha: isDark ? 0.0 : 0.22),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.color});
-
-  final String label;
-  final String value;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 4),
-        Text(value, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color)),
-      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Current value',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            AppFormatters.money(current),
+            style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.6),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                ),
+                child: Text(
+                  '${pnl.isNegative ? '' : '+'}${AppFormatters.signedMoney(pnl)} (${AppFormatters.percent(pnlPct)})',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'Invested ${AppFormatters.money(invested)}',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
