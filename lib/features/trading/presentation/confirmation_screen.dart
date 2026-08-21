@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/animated_money_text.dart';
 import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/formatters.dart';
+import 'package:trading_app/core/money.dart';
 import 'package:trading_app/features/trading/domain/fill.dart';
 import 'package:trading_app/features/trading/domain/order_side.dart';
 
@@ -18,13 +20,31 @@ class ConfirmationScreen extends StatefulWidget {
   State<ConfirmationScreen> createState() => _ConfirmationScreenState();
 }
 
-class _ConfirmationScreenState extends State<ConfirmationScreen> with SingleTickerProviderStateMixin {
+class _ConfirmationScreenState extends State<ConfirmationScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+
+  /// The balance this screen reveals from — the pre-trade balance, so
+  /// [AnimatedMoneyText] has an old→new transition to animate once
+  /// [_revealed] flips, instead of a count-up from zero (which would
+  /// misleadingly read as "balance was wiped").
+  late final Money _oldBalance;
+  bool _revealed = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 500))..forward();
+    final fill = widget.fill;
+    _oldBalance = fill.side == OrderSide.buy
+        ? fill.newBalance + fill.value
+        : fill.newBalance - fill.value;
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    )..forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _revealed = true);
+    });
   }
 
   @override
@@ -36,21 +56,37 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> with SingleTick
   @override
   Widget build(BuildContext context) {
     final fill = widget.fill;
-    final color = fill.side == OrderSide.buy ? context.gainColor : context.lossColor;
+    final color = fill.side == OrderSide.buy
+        ? context.gainColor
+        : context.lossColor;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Order confirmed'), automaticallyImplyLeading: false),
+      appBar: AppBar(
+        title: const Text('Order confirmed'),
+        automaticallyImplyLeading: false,
+      ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xxl, AppSpacing.lg, AppSpacing.xxxl),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xxl,
+            AppSpacing.lg,
+            AppSpacing.xxxl,
+          ),
           children: [
             Center(
               child: ScaleTransition(
-                scale: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
+                scale: CurvedAnimation(
+                  parent: _controller,
+                  curve: Curves.elasticOut,
+                ),
                 child: Container(
                   width: 88,
                   height: 88,
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
                   child: Icon(Icons.check_rounded, color: color, size: 48),
                 ),
               ),
@@ -66,7 +102,9 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> with SingleTick
             Center(
               child: Text(
                 'Your order has been executed at market price.',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             const SizedBox(height: AppSpacing.xxl),
@@ -80,17 +118,27 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> with SingleTick
                         SymbolAvatar(symbol: fill.symbol, size: 40),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
-                          child: Text(fill.symbol, style: Theme.of(context).textTheme.titleSmall),
+                          child: Text(
+                            fill.symbol,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: color.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(AppRadius.xl),
                           ),
                           child: Text(
                             fill.side.label,
-                            style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
+                            style: TextStyle(
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                       ],
@@ -106,7 +154,27 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> with SingleTick
                       padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                       child: Divider(height: 1),
                     ),
-                    _Row('New balance', AppFormatters.money(fill.newBalance), emphasize: true),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'New balance',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                          AnimatedMoneyText(
+                            value: _revealed ? fill.newBalance : _oldBalance,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -137,11 +205,10 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> with SingleTick
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.label, this.value, {this.emphasize = false});
+  const _Row(this.label, this.value);
 
   final String label;
   final String value;
-  final bool emphasize;
 
   @override
   Widget build(BuildContext context) {
@@ -153,14 +220,14 @@ class _Row extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           Text(
             value,
-            style: emphasize
-                ? Theme.of(context).textTheme.titleMedium
-                : Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),
