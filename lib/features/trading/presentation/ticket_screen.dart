@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/direction_pill.dart';
+import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/features/market/application/market_providers.dart';
@@ -66,37 +68,72 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     );
     final errorText = _qtyController.text.isEmpty ? null : validation.failureOrNull?.message;
     final canSubmit = _qtyController.text.isNotEmpty && validation.isSuccess;
+    final sideColor = _side == OrderSide.buy ? context.gainColor : context.lossColor;
 
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.symbol} · ${stock.name}')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      appBar: AppBar(title: const Text('Trade')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxxl),
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('LTP', style: Theme.of(context).textTheme.bodyMedium),
-                Text(
-                  AppFormatters.money(quote.ltp),
-                  style: Theme.of(context).textTheme.headlineSmall,
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Row(
+                  children: [
+                    SymbolAvatar(symbol: widget.symbol, size: 48),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(widget.symbol, style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            stock.name,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          AppFormatters.money(quote.ltp),
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 4),
+                        DirectionPill(
+                          change: quote.change,
+                          changePct: quote.changePct,
+                          dense: true,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             SegmentedButton<OrderSide>(
               segments: const [
-                ButtonSegment(value: OrderSide.buy, label: Text('Buy')),
-                ButtonSegment(value: OrderSide.sell, label: Text('Sell')),
+                ButtonSegment(value: OrderSide.buy, label: Text('Buy'), icon: Icon(Icons.add_rounded)),
+                ButtonSegment(value: OrderSide.sell, label: Text('Sell'), icon: Icon(Icons.remove_rounded)),
               ],
               selected: {_side},
               onSelectionChanged: (selection) => setState(() => _side = selection.first),
+              style: SegmentedButton.styleFrom(
+                selectedBackgroundColor: sideColor.withValues(alpha: 0.14),
+                selectedForegroundColor: sideColor,
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             TextField(
               controller: _qtyController,
               keyboardType: TextInputType.number,
+              style: Theme.of(context).textTheme.titleMedium,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(kMaxQuantityDigits),
@@ -104,37 +141,40 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
               decoration: InputDecoration(
                 labelText: 'Quantity',
                 errorText: errorText,
-                border: const OutlineInputBorder(),
+                errorMaxLines: 2,
+                prefixIcon: const Icon(Icons.tag_rounded),
               ),
               onChanged: (_) => setState(() {}),
             ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Order value'),
-                Text(AppFormatters.money(orderValue), style: const TextStyle(fontWeight: FontWeight.bold)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(_side == OrderSide.buy ? 'Available balance' : 'Shares held'),
-                Text(
-                  _side == OrderSide.buy
-                      ? AppFormatters.money(wallet.balance)
-                      : '${holding?.qty ?? 0}',
+            const SizedBox(height: AppSpacing.lg),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  children: [
+                    _SummaryRow(
+                      label: 'Order value',
+                      value: AppFormatters.money(orderValue),
+                      emphasize: true,
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                      child: Divider(height: 1),
+                    ),
+                    _SummaryRow(
+                      label: _side == OrderSide.buy ? 'Available balance' : 'Shares held',
+                      value: _side == OrderSide.buy
+                          ? AppFormatters.money(wallet.balance)
+                          : '${holding?.qty ?? 0}',
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-            const Spacer(),
+            const SizedBox(height: AppSpacing.xxl),
             FilledButton(
               onPressed: canSubmit ? () => _submit(context) : null,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                backgroundColor: _side == OrderSide.buy ? AppColors.gain : AppColors.loss,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: sideColor, disabledBackgroundColor: null),
               child: Text('${_side.label} ${widget.symbol}'),
             ),
           ],
@@ -152,8 +192,41 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     result.fold(
       (fill) => context.pushReplacement('/confirmation', extra: fill),
       (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+          content: Text(failure.message),
+        ),
       ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.label, required this.value, this.emphasize = false});
+
+  final String label;
+  final String value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+        Text(
+          value,
+          style: emphasize
+              ? Theme.of(context).textTheme.titleMedium
+              : Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
     );
   }
 }

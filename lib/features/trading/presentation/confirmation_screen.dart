@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/features/trading/domain/fill.dart';
 import 'package:trading_app/features/trading/domain/order_side.dart';
@@ -8,36 +9,109 @@ import 'package:trading_app/features/trading/domain/order_side.dart';
 /// Shows the actual fill price, which may differ by a tick from what was
 /// on screen when the button was pressed — that's correct market
 /// behaviour, not a bug, and is shown rather than hidden.
-class ConfirmationScreen extends StatelessWidget {
+class ConfirmationScreen extends StatefulWidget {
   const ConfirmationScreen({super.key, required this.fill});
 
   final Fill fill;
 
   @override
+  State<ConfirmationScreen> createState() => _ConfirmationScreenState();
+}
+
+class _ConfirmationScreenState extends State<ConfirmationScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 500))..forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final color = fill.side == OrderSide.buy ? AppColors.gain : AppColors.loss;
+    final fill = widget.fill;
+    final color = fill.side == OrderSide.buy ? context.gainColor : context.lossColor;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Order confirmed'), automaticallyImplyLeading: false),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xxl, AppSpacing.lg, AppSpacing.xxxl),
           children: [
-            Icon(Icons.check_circle, color: color, size: 72),
-            const SizedBox(height: 16),
-            Text(
-              '${fill.side.label} order filled',
-              style: Theme.of(context).textTheme.headlineSmall,
+            Center(
+              child: ScaleTransition(
+                scale: CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), shape: BoxShape.circle),
+                  child: Icon(Icons.check_rounded, color: color, size: 48),
+                ),
+              ),
             ),
-            const SizedBox(height: 24),
-            _Row('Symbol', fill.symbol),
-            _Row('Side', fill.side.label),
-            _Row('Quantity', '${fill.qty}'),
-            _Row('Fill price', AppFormatters.money(fill.priceAtFill)),
-            _Row('Total value', AppFormatters.money(fill.value)),
-            _Row('New balance', AppFormatters.money(fill.newBalance)),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.xl),
+            Center(
+              child: Text(
+                '${fill.side.label} order filled',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Center(
+              child: Text(
+                'Your order has been executed at market price.',
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        SymbolAvatar(symbol: fill.symbol, size: 40),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(fill.symbol, style: Theme.of(context).textTheme.titleSmall),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(AppRadius.xl),
+                          ),
+                          child: Text(
+                            fill.side.label,
+                            style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                      child: Divider(height: 1),
+                    ),
+                    _Row('Quantity', '${fill.qty}'),
+                    _Row('Fill price', AppFormatters.money(fill.priceAtFill)),
+                    _Row('Total value', AppFormatters.money(fill.value)),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      child: Divider(height: 1),
+                    ),
+                    _Row('New balance', AppFormatters.money(fill.newBalance), emphasize: true),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
             Row(
               children: [
                 Expanded(
@@ -46,7 +120,7 @@ class ConfirmationScreen extends StatelessWidget {
                     child: const Text('Done'),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => context.go('/holdings'),
@@ -63,10 +137,11 @@ class ConfirmationScreen extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.label, this.value);
+  const _Row(this.label, this.value, {this.emphasize = false});
 
   final String label;
   final String value;
+  final bool emphasize;
 
   @override
   Widget build(BuildContext context) {
@@ -75,8 +150,18 @@ class _Row extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          Text(value, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+          Text(
+            value,
+            style: emphasize
+                ? Theme.of(context).textTheme.titleMedium
+                : Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
         ],
       ),
     );
