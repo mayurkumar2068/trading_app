@@ -7,14 +7,19 @@ import 'package:trading_app/features/market/domain/quote.dart';
 
 /// Simulated tick rate, ticks/sec/stock. Driven by the debug settings
 /// slider; presets 1x/5x/10x, where 10x = 100 ticks/sec overall.
-final tickRateProvider = StateProvider<double>((ref) => kDefaultTicksPerSecondPerStock);
+final tickRateProvider = StateProvider<double>(
+  (ref) => kDefaultTicksPerSecondPerStock,
+);
 
 /// The tick engine. A plain object kept alive for the app's lifetime by
 /// this provider — never rebuilt on navigation, so prices keep moving in
 /// the background exactly as they would on a real trading terminal.
 final marketFeedProvider = Provider<MarketFeed>((ref) {
   final feed = MarketFeed(ticksPerSecondPerStock: ref.read(tickRateProvider));
-  ref.listen<double>(tickRateProvider, (_, next) => feed.ticksPerSecondPerStock = next);
+  ref.listen<double>(
+    tickRateProvider,
+    (_, next) => feed.ticksPerSecondPerStock = next,
+  );
   ref.onDispose(feed.dispose);
   return feed;
 });
@@ -22,9 +27,10 @@ final marketFeedProvider = Provider<MarketFeed>((ref) {
 /// The immutable per-frame snapshot every screen reads from. Rows and
 /// aggregate summaries alike watch this (via `.select`), which is what
 /// guarantees they agree at any moment.
-final marketSnapshotProvider = NotifierProvider<MarketSnapshotNotifier, MarketSnapshot>(
-  MarketSnapshotNotifier.new,
-);
+final marketSnapshotProvider =
+    NotifierProvider<MarketSnapshotNotifier, MarketSnapshot>(
+      MarketSnapshotNotifier.new,
+    );
 
 class MarketSnapshotNotifier extends Notifier<MarketSnapshot> {
   late final TickCoalescer _coalescer;
@@ -32,7 +38,10 @@ class MarketSnapshotNotifier extends Notifier<MarketSnapshot> {
   @override
   MarketSnapshot build() {
     final feed = ref.watch(marketFeedProvider);
-    _coalescer = TickCoalescer(feed: feed, onFlush: (snapshot) => state = snapshot);
+    _coalescer = TickCoalescer(
+      feed: feed,
+      onFlush: (snapshot) => state = snapshot,
+    );
     _coalescer.attach();
     feed.start();
 

@@ -7,15 +7,15 @@ import 'package:trading_app/features/market/domain/market_snapshot.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
 Quote _quote(String symbol, int paise, int tickId) => Quote(
-      symbol: symbol,
-      name: symbol,
-      ltp: Money(paise),
-      open: const Money(10000),
-      change: Money(paise - 10000),
-      changePct: 0,
-      direction: Direction.flat,
-      tickId: tickId,
-    );
+  symbol: symbol,
+  name: symbol,
+  ltp: Money(paise),
+  open: const Money(10000),
+  change: Money(paise - 10000),
+  changePct: 0,
+  direction: Direction.flat,
+  tickId: tickId,
+);
 
 /// A test double for [MarketSnapshotNotifier] that lets the test push
 /// snapshots directly, bypassing the real random-walk feed so the
@@ -24,10 +24,7 @@ class _TestSnapshotNotifier extends MarketSnapshotNotifier {
   @override
   MarketSnapshot build() {
     return MarketSnapshot(
-      quotes: {
-        'A': _quote('A', 10000, 0),
-        'B': _quote('B', 20000, 0),
-      },
+      quotes: {'A': _quote('A', 10000, 0), 'B': _quote('B', 20000, 0)},
       frameId: 0,
     );
   }
@@ -60,9 +57,11 @@ void main() {
       final countA = _BuildCounter();
       final countB = _BuildCounter();
 
-      final container = ProviderContainer(overrides: [
-        marketSnapshotProvider.overrideWith(_TestSnapshotNotifier.new),
-      ]);
+      final container = ProviderContainer(
+        overrides: [
+          marketSnapshotProvider.overrideWith(_TestSnapshotNotifier.new),
+        ],
+      );
       addTearDown(container.dispose);
 
       await tester.pumpWidget(
@@ -84,18 +83,26 @@ void main() {
 
       // Push a snapshot where only A's quote changed (new tickId/price);
       // B's Quote is value-equal to the previous one.
-      final notifier = container.read(marketSnapshotProvider.notifier) as _TestSnapshotNotifier;
-      notifier.push(MarketSnapshot(
-        quotes: {
-          'A': _quote('A', 10100, 1),
-          'B': _quote('B', 20000, 0), // unchanged
-        },
-        frameId: 1,
-      ));
+      final notifier =
+          container.read(marketSnapshotProvider.notifier)
+              as _TestSnapshotNotifier;
+      notifier.push(
+        MarketSnapshot(
+          quotes: {
+            'A': _quote('A', 10100, 1),
+            'B': _quote('B', 20000, 0), // unchanged
+          },
+          frameId: 1,
+        ),
+      );
       await tester.pump();
 
       expect(countA.count, 2, reason: 'A ticked, its cell must rebuild');
-      expect(countB.count, 1, reason: 'B did not tick, its cell must NOT rebuild');
+      expect(
+        countB.count,
+        1,
+        reason: 'B did not tick, its cell must NOT rebuild',
+      );
     },
   );
 }

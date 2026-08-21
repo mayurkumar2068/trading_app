@@ -30,26 +30,29 @@ void main() {
       expect(const Money(0).isZero, isTrue);
     });
 
-    test('1000-op random fuzz never drifts from an independently-tracked total', () {
-      // Simulates 1000 buys/sells against a running total kept two ways:
-      // via Money arithmetic, and via plain int arithmetic. If Money ever
-      // introduced float drift, these would diverge.
-      final random = Random(42);
-      var moneyTotal = Money.zero;
-      var intTotal = 0;
+    test(
+      '1000-op random fuzz never drifts from an independently-tracked total',
+      () {
+        // Simulates 1000 buys/sells against a running total kept two ways:
+        // via Money arithmetic, and via plain int arithmetic. If Money ever
+        // introduced float drift, these would diverge.
+        final random = Random(42);
+        var moneyTotal = Money.zero;
+        var intTotal = 0;
 
-      for (var i = 0; i < 1000; i++) {
-        final priceRupees = 1 + random.nextInt(5000);
-        final pricePaise = priceRupees * 100 + random.nextInt(100);
-        final qty = 1 + random.nextInt(50);
-        final sign = random.nextBool() ? 1 : -1;
+        for (var i = 0; i < 1000; i++) {
+          final priceRupees = 1 + random.nextInt(5000);
+          final pricePaise = priceRupees * 100 + random.nextInt(100);
+          final qty = 1 + random.nextInt(50);
+          final sign = random.nextBool() ? 1 : -1;
 
-        final delta = Money(pricePaise * qty * sign);
-        moneyTotal += delta;
-        intTotal += pricePaise * qty * sign;
-      }
+          final delta = Money(pricePaise * qty * sign);
+          moneyTotal += delta;
+          intTotal += pricePaise * qty * sign;
+        }
 
-      expect(moneyTotal.paise, intTotal);
-    });
+        expect(moneyTotal.paise, intTotal);
+      },
+    );
   });
 }

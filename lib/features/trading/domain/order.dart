@@ -24,14 +24,14 @@ class Order {
   final DateTime timestamp;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'symbol': symbol,
-        'side': side.name,
-        'qty': qty,
-        'priceAtFillPaise': priceAtFill.paise,
-        'valuePaise': value.paise,
-        'timestamp': timestamp.toIso8601String(),
-      };
+    'id': id,
+    'symbol': symbol,
+    'side': side.name,
+    'qty': qty,
+    'priceAtFillPaise': priceAtFill.paise,
+    'valuePaise': value.paise,
+    'timestamp': timestamp.toIso8601String(),
+  };
 
   factory Order.fromJson(Map<String, dynamic> json) {
     return Order(

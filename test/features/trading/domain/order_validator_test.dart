@@ -75,7 +75,11 @@ void main() {
     });
 
     test('sell exceeding held quantity is blocked', () {
-      const holding = Holding(symbol: 'RELIA', qty: 5, totalCost: Money(142525));
+      const holding = Holding(
+        symbol: 'RELIA',
+        qty: 5,
+        totalCost: Money(142525),
+      );
       final result = validator.validate(
         side: OrderSide.sell,
         qty: 6,
@@ -103,7 +107,11 @@ void main() {
     });
 
     test('sell within held quantity succeeds', () {
-      const holding = Holding(symbol: 'RELIA', qty: 10, totalCost: Money(285050));
+      const holding = Holding(
+        symbol: 'RELIA',
+        qty: 10,
+        totalCost: Money(285050),
+      );
       final result = validator.validate(
         side: OrderSide.sell,
         qty: 10,

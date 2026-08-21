@@ -38,5 +38,6 @@ class AppFormatters {
     return '$sign${pct.toStringAsFixed(decimals)}%';
   }
 
-  static String quantity(int qty) => NumberFormat.decimalPattern('en_IN').format(qty);
+  static String quantity(int qty) =>
+      NumberFormat.decimalPattern('en_IN').format(qty);
 }

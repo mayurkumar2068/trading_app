@@ -24,11 +24,15 @@ class OrderValidator {
     required String symbol,
   }) {
     if (qty <= 0) {
-      return const Result.failure(ValidationFailure('Enter a quantity greater than 0'));
+      return const Result.failure(
+        ValidationFailure('Enter a quantity greater than 0'),
+      );
     }
     if (qty.toString().length > kMaxQuantityDigits) {
       return Result.failure(
-        ValidationFailure('Quantity can have at most $kMaxQuantityDigits digits'),
+        ValidationFailure(
+          'Quantity can have at most $kMaxQuantityDigits digits',
+        ),
       );
     }
 
@@ -45,7 +49,9 @@ class OrderValidator {
       final heldQty = holding?.qty ?? 0;
       if (qty > heldQty) {
         return Result.failure(
-          InsufficientHoldingFailure('You hold only $heldQty shares of $symbol'),
+          InsufficientHoldingFailure(
+            'You hold only $heldQty shares of $symbol',
+          ),
         );
       }
     }

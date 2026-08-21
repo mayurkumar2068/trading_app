@@ -10,7 +10,10 @@ import 'key_value_store.dart';
 /// [write] — this class only protects the disk write, never the
 /// in-memory state the UI reads from.
 class DebouncedWriter {
-  DebouncedWriter(this._store, {this.debounce = const Duration(milliseconds: 300)});
+  DebouncedWriter(
+    this._store, {
+    this.debounce = const Duration(milliseconds: 300),
+  });
 
   final KeyValueStore _store;
   final Duration debounce;

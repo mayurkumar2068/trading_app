@@ -17,7 +17,9 @@ import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 /// Overridden in `main()` with the real instance obtained via
 /// `SharedPreferences.getInstance()`.
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('sharedPreferencesProvider must be overridden at app startup');
+  throw UnimplementedError(
+    'sharedPreferencesProvider must be overridden at app startup',
+  );
 });
 
 final keyValueStoreProvider = Provider<KeyValueStore>((ref) {
@@ -33,19 +35,31 @@ final debouncedWriterProvider = Provider<DebouncedWriter>((ref) {
 });
 
 final watchlistRepositoryProvider = Provider<WatchlistRepository>((ref) {
-  return PrefsWatchlistRepository(ref.watch(keyValueStoreProvider), ref.watch(debouncedWriterProvider));
+  return PrefsWatchlistRepository(
+    ref.watch(keyValueStoreProvider),
+    ref.watch(debouncedWriterProvider),
+  );
 });
 
 final walletRepositoryProvider = Provider<WalletRepository>((ref) {
-  return PrefsWalletRepository(ref.watch(keyValueStoreProvider), ref.watch(debouncedWriterProvider));
+  return PrefsWalletRepository(
+    ref.watch(keyValueStoreProvider),
+    ref.watch(debouncedWriterProvider),
+  );
 });
 
 final holdingsRepositoryProvider = Provider<HoldingsRepository>((ref) {
-  return PrefsHoldingsRepository(ref.watch(keyValueStoreProvider), ref.watch(debouncedWriterProvider));
+  return PrefsHoldingsRepository(
+    ref.watch(keyValueStoreProvider),
+    ref.watch(debouncedWriterProvider),
+  );
 });
 
 final orderRepositoryProvider = Provider<OrderRepository>((ref) {
-  return PrefsOrderRepository(ref.watch(keyValueStoreProvider), ref.watch(debouncedWriterProvider));
+  return PrefsOrderRepository(
+    ref.watch(keyValueStoreProvider),
+    ref.watch(debouncedWriterProvider),
+  );
 });
 
 /// Everything read from disk once at startup, gating a splash screen.
@@ -83,5 +97,10 @@ final appBootstrapProvider = FutureProvider<BootstrapData>((ref) async {
   final holdings = await ref.watch(holdingsRepositoryProvider).load();
   final orders = await ref.watch(orderRepositoryProvider).load();
 
-  return BootstrapData(watchlists: watchlists, wallet: wallet, holdings: holdings, orders: orders);
+  return BootstrapData(
+    watchlists: watchlists,
+    wallet: wallet,
+    holdings: holdings,
+    orders: orders,
+  );
 });

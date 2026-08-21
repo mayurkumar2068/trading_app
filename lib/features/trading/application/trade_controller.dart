@@ -11,7 +11,9 @@ import 'package:trading_app/features/trading/domain/order.dart';
 import 'package:trading_app/features/trading/domain/order_side.dart';
 import 'package:trading_app/features/trading/domain/order_validator.dart';
 
-final tradeControllerProvider = Provider<TradeController>((ref) => TradeController(ref));
+final tradeControllerProvider = Provider<TradeController>(
+  (ref) => TradeController(ref),
+);
 
 /// The atomic execute path. Prices are moving while the ticket is open,
 /// so submission must not read the price twice — one read of
@@ -33,7 +35,8 @@ class TradeController {
     if (quote == null) {
       return const Result.failure(NotFoundFailure('Unknown symbol'));
     }
-    final ltp = quote.ltp; // ONE authoritative read — not the throttled UI snapshot
+    final ltp =
+        quote.ltp; // ONE authoritative read — not the throttled UI snapshot
 
     final wallet = _ref.read(walletControllerProvider);
     final holdings = _ref.read(holdingsControllerProvider.notifier);
@@ -62,24 +65,30 @@ class TradeController {
       holdings.applySell(symbol, qty, ltp);
     }
 
-    _ref.read(ordersControllerProvider.notifier).append(Order(
-          id: newId(),
-          symbol: symbol,
-          side: side,
-          qty: qty,
-          priceAtFill: ltp,
-          value: value,
-          timestamp: DateTime.now(),
-        ));
+    _ref
+        .read(ordersControllerProvider.notifier)
+        .append(
+          Order(
+            id: newId(),
+            symbol: symbol,
+            side: side,
+            qty: qty,
+            priceAtFill: ltp,
+            value: value,
+            timestamp: DateTime.now(),
+          ),
+        );
 
     final newBalance = _ref.read(walletControllerProvider).balance;
-    return Result.success(Fill(
-      symbol: symbol,
-      side: side,
-      qty: qty,
-      priceAtFill: ltp,
-      value: value,
-      newBalance: newBalance,
-    ));
+    return Result.success(
+      Fill(
+        symbol: symbol,
+        side: side,
+        qty: qty,
+        priceAtFill: ltp,
+        value: value,
+        newBalance: newBalance,
+      ),
+    );
   }
 }

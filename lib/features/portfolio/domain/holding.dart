@@ -30,10 +30,10 @@ class Holding {
   }
 
   Map<String, dynamic> toJson() => {
-        'symbol': symbol,
-        'qty': qty,
-        'totalCostPaise': totalCost.paise,
-      };
+    'symbol': symbol,
+    'qty': qty,
+    'totalCostPaise': totalCost.paise,
+  };
 
   factory Holding.fromJson(Map<String, dynamic> json) {
     return Holding(

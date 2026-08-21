@@ -15,14 +15,14 @@ sealed class Result<T, F extends AppFailure> {
   bool get isFailure => this is Failure<T, F>;
 
   T? get valueOrNull => switch (this) {
-        Success<T, F>(:final value) => value,
-        Failure<T, F>() => null,
-      };
+    Success<T, F>(:final value) => value,
+    Failure<T, F>() => null,
+  };
 
   F? get failureOrNull => switch (this) {
-        Success<T, F>() => null,
-        Failure<T, F>(:final failure) => failure,
-      };
+    Success<T, F>() => null,
+    Failure<T, F>(:final failure) => failure,
+  };
 
   R fold<R>(R Function(T value) onSuccess, R Function(F failure) onFailure) {
     return switch (this) {

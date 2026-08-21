@@ -37,18 +37,27 @@ class DebugSettingsScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(Icons.speed_rounded, color: AppColors.brand),
+                        child: const Icon(
+                          Icons.speed_rounded,
+                          color: AppColors.brand,
+                        ),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Tick rate', style: Theme.of(context).textTheme.titleSmall),
+                            Text(
+                              'Tick rate',
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
                             Text(
                               '${rate.toStringAsFixed(1)}/sec/stock · ${overall.toStringAsFixed(0)}/sec overall',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                   ),
                             ),
                           ],
@@ -62,7 +71,8 @@ class DebugSettingsScreen extends ConsumerWidget {
                     max: kDefaultTicksPerSecondPerStock * 10,
                     divisions: 39,
                     label: rate.toStringAsFixed(1),
-                    onChanged: (v) => ref.read(tickRateProvider.notifier).state = v,
+                    onChanged: (v) =>
+                        ref.read(tickRateProvider.notifier).state = v,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
@@ -73,7 +83,8 @@ class DebugSettingsScreen extends ConsumerWidget {
                       return ChoiceChip(
                         label: Text('${preset.toInt()}x'),
                         selected: selected,
-                        onSelected: (_) => ref.read(tickRateProvider.notifier).state = target,
+                        onSelected: (_) =>
+                            ref.read(tickRateProvider.notifier).state = target,
                       );
                     }).toList(),
                   ),
@@ -85,13 +96,19 @@ class DebugSettingsScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(

@@ -52,14 +52,18 @@ class TickCoalescer {
     if (_dirty.isEmpty) return;
     _dirty.clear();
     _frameId++;
-    onFlush(MarketSnapshot(quotes: Map.unmodifiable(feed.latest), frameId: _frameId));
+    onFlush(
+      MarketSnapshot(quotes: Map.unmodifiable(feed.latest), frameId: _frameId),
+    );
   }
 
   /// Emits a snapshot immediately, bypassing the frame scheduler. Used
   /// once at startup so the UI has real data before the first tick.
   void flushNow() {
     _frameId++;
-    onFlush(MarketSnapshot(quotes: Map.unmodifiable(feed.latest), frameId: _frameId));
+    onFlush(
+      MarketSnapshot(quotes: Map.unmodifiable(feed.latest), frameId: _frameId),
+    );
   }
 
   void detach() {

@@ -64,11 +64,9 @@ class WatchlistDetailScreen extends ConsumerWidget {
               ),
               itemCount: w.symbols.length,
               onReorder: (oldIndex, newIndex) {
-                ref.read(watchlistControllerProvider.notifier).reorderSymbols(
-                      w.id,
-                      oldIndex,
-                      newIndex,
-                    );
+                ref
+                    .read(watchlistControllerProvider.notifier)
+                    .reorderSymbols(w.id, oldIndex, newIndex);
               },
               itemBuilder: (context, index) {
                 final symbol = w.symbols[index];
@@ -92,7 +90,11 @@ class WatchlistDetailScreen extends ConsumerWidget {
 /// "reorder can't mis-bind a price": the row never receives a price as a
 /// parameter and never knows its position in the list.
 class _WatchlistRow extends ConsumerWidget {
-  const _WatchlistRow({required this.index, required this.watchlistId, required this.symbol});
+  const _WatchlistRow({
+    required this.index,
+    required this.watchlistId,
+    required this.symbol,
+  });
 
   final int index;
   final String watchlistId;
@@ -115,15 +117,21 @@ class _WatchlistRow extends ConsumerWidget {
         child: const Icon(Icons.delete_rounded, color: Colors.white),
       ),
       onDismissed: (_) {
-        ref.read(watchlistControllerProvider.notifier).removeSymbol(watchlistId, symbol);
+        ref
+            .read(watchlistControllerProvider.notifier)
+            .removeSymbol(watchlistId, symbol);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
             content: Text('Removed $symbol'),
             action: SnackBarAction(
               label: 'Undo',
-              onPressed: () => ref.read(watchlistControllerProvider.notifier).addSymbol(watchlistId, symbol),
+              onPressed: () => ref
+                  .read(watchlistControllerProvider.notifier)
+                  .addSymbol(watchlistId, symbol),
             ),
           ),
         );
@@ -139,7 +147,10 @@ class _WatchlistRow extends ConsumerWidget {
               children: [
                 ReorderableDragStartListener(
                   index: index,
-                  child: Icon(Icons.drag_indicator_rounded, color: Theme.of(context).colorScheme.outline),
+                  child: Icon(
+                    Icons.drag_indicator_rounded,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 SymbolAvatar(symbol: symbol, size: 40),
@@ -149,14 +160,17 @@ class _WatchlistRow extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(symbol, style: Theme.of(context).textTheme.titleSmall),
+                      Text(
+                        symbol,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         stock.name,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -181,7 +195,9 @@ class _WatchlistRow extends ConsumerWidget {
           leading: const Icon(Icons.delete_outline_rounded),
           title: const Text('Remove from watchlist'),
           onTap: () {
-            ref.read(watchlistControllerProvider.notifier).removeSymbol(watchlistId, symbol);
+            ref
+                .read(watchlistControllerProvider.notifier)
+                .removeSymbol(watchlistId, symbol);
             Navigator.pop(context);
           },
         ),
@@ -205,15 +221,24 @@ class _EmptyWatchlist extends StatelessWidget {
           children: [
             const EmptyIcon(icon: Icons.playlist_add_rounded),
             const SizedBox(height: AppSpacing.xl),
-            Text('This watchlist is empty', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'This watchlist is empty',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Add stocks to start tracking their price.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: AppSpacing.xxl),
-            FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add_rounded), label: const Text('Add stocks')),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add stocks'),
+            ),
           ],
         ),
       ),

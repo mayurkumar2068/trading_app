@@ -3,13 +3,13 @@ import 'package:trading_app/app/bootstrap.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 
-final holdingsControllerProvider = NotifierProvider<HoldingsController, List<Holding>>(
-  HoldingsController.new,
-);
+final holdingsControllerProvider =
+    NotifierProvider<HoldingsController, List<Holding>>(HoldingsController.new);
 
 class HoldingsController extends Notifier<List<Holding>> {
   @override
-  List<Holding> build() => ref.watch(appBootstrapProvider).requireValue.holdings;
+  List<Holding> build() =>
+      ref.watch(appBootstrapProvider).requireValue.holdings;
 
   Holding? holdingFor(String symbol) {
     for (final h in state) {
@@ -28,7 +28,10 @@ class HoldingsController extends Notifier<List<Holding>> {
     final existing = holdingFor(symbol);
     final addedCost = fillPrice * qty;
     if (existing == null) {
-      _commit([...state, Holding(symbol: symbol, qty: qty, totalCost: addedCost)]);
+      _commit([
+        ...state,
+        Holding(symbol: symbol, qty: qty, totalCost: addedCost),
+      ]);
       return;
     }
     _commit([
@@ -59,7 +62,10 @@ class HoldingsController extends Notifier<List<Holding>> {
       _commit([
         for (final h in state)
           if (h.symbol == symbol)
-            h.copyWith(qty: remainingQty, totalCost: existing.totalCost - costRemoved)
+            h.copyWith(
+              qty: remainingQty,
+              totalCost: existing.totalCost - costRemoved,
+            )
           else
             h,
       ]);

@@ -5,14 +5,21 @@ import 'package:trading_app/core/money.dart';
 /// construction, every frame — never computed from a separately-read
 /// price source.
 class PortfolioSummary {
-  const PortfolioSummary({required this.totalInvested, required this.currentValue});
+  const PortfolioSummary({
+    required this.totalInvested,
+    required this.currentValue,
+  });
 
-  static const empty = PortfolioSummary(totalInvested: Money.zero, currentValue: Money.zero);
+  static const empty = PortfolioSummary(
+    totalInvested: Money.zero,
+    currentValue: Money.zero,
+  );
 
   final Money totalInvested;
   final Money currentValue;
 
   Money get totalPnl => currentValue - totalInvested;
 
-  double get pnlPct => totalInvested.isZero ? 0 : totalPnl.paise / totalInvested.paise * 100;
+  double get pnlPct =>
+      totalInvested.isZero ? 0 : totalPnl.paise / totalInvested.paise * 100;
 }

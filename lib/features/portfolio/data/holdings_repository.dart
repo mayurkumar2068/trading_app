@@ -23,7 +23,9 @@ class PrefsHoldingsRepository implements HoldingsRepository {
     if (raw == null) return [];
     try {
       final list = jsonDecode(raw) as List;
-      return list.map((e) => Holding.fromJson(e as Map<String, dynamic>)).toList();
+      return list
+          .map((e) => Holding.fromJson(e as Map<String, dynamic>))
+          .toList();
     } catch (e, st) {
       debugPrint('HoldingsRepository: failed to parse holdings ($e)\n$st');
       return [];
@@ -32,6 +34,9 @@ class PrefsHoldingsRepository implements HoldingsRepository {
 
   @override
   void save(List<Holding> holdings) {
-    _writer.write(StorageKeys.holdings, jsonEncode(holdings.map((h) => h.toJson()).toList()));
+    _writer.write(
+      StorageKeys.holdings,
+      jsonEncode(holdings.map((h) => h.toJson()).toList()),
+    );
   }
 }

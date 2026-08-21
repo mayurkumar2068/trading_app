@@ -17,8 +17,16 @@ void main() {
       feedB.pause();
 
       for (final symbol in kSymbols) {
-        expect(feedA.latest[symbol]!.ltp, feedB.latest[symbol]!.ltp, reason: symbol);
-        expect(feedA.latest[symbol]!.tickId, feedB.latest[symbol]!.tickId, reason: symbol);
+        expect(
+          feedA.latest[symbol]!.ltp,
+          feedB.latest[symbol]!.ltp,
+          reason: symbol,
+        );
+        expect(
+          feedA.latest[symbol]!.tickId,
+          feedB.latest[symbol]!.tickId,
+          reason: symbol,
+        );
       }
     });
 
@@ -37,19 +45,22 @@ void main() {
       expect(anyDifferent, isTrue);
     });
 
-    test('price never drops below the hard floor or outside the open-price band', () {
-      final feed = MarketFeed(seed: 99, ticksPerSecondPerStock: 50);
-      // A long catch-up forces many ticks per symbol synchronously.
-      feed.catchUp(const Duration(seconds: 30));
-      feed.pause();
+    test(
+      'price never drops below the hard floor or outside the open-price band',
+      () {
+        final feed = MarketFeed(seed: 99, ticksPerSecondPerStock: 50);
+        // A long catch-up forces many ticks per symbol synchronously.
+        feed.catchUp(const Duration(seconds: 30));
+        feed.pause();
 
-      for (final stock in kSeedStocks) {
-        final q = feed.latest[stock.symbol]!;
-        final band = (stock.openPaise * kPriceBandFraction).round();
-        expect(q.ltp.paise, greaterThanOrEqualTo(kPriceFloorPaise));
-        expect(q.ltp.paise, greaterThanOrEqualTo(stock.openPaise - band));
-        expect(q.ltp.paise, lessThanOrEqualTo(stock.openPaise + band));
-      }
-    });
+        for (final stock in kSeedStocks) {
+          final q = feed.latest[stock.symbol]!;
+          final band = (stock.openPaise * kPriceBandFraction).round();
+          expect(q.ltp.paise, greaterThanOrEqualTo(kPriceFloorPaise));
+          expect(q.ltp.paise, greaterThanOrEqualTo(stock.openPaise - band));
+          expect(q.ltp.paise, lessThanOrEqualTo(stock.openPaise + band));
+        }
+      },
+    );
   });
 }

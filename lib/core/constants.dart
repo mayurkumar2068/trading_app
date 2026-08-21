@@ -27,8 +27,16 @@ const List<SeedStock> kSeedStocks = [
 ];
 
 const List<String> kSymbols = [
-  'RELIA', 'TCSOF', 'HDFCB', 'INFOS', 'ICICB',
-  'BHARTI', 'ITCLT', 'SBINB', 'LTIMD', 'MARUT',
+  'RELIA',
+  'TCSOF',
+  'HDFCB',
+  'INFOS',
+  'ICICB',
+  'BHARTI',
+  'ITCLT',
+  'SBINB',
+  'LTIMD',
+  'MARUT',
 ];
 
 /// Tick engine tuning. Per-tick drift and volatility chosen so moves look

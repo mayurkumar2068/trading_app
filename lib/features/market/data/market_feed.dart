@@ -18,8 +18,8 @@ class MarketFeed {
     List<SeedStock> stocks = kSeedStocks,
     int? seed,
     double ticksPerSecondPerStock = kDefaultTicksPerSecondPerStock,
-  })  : _random = Random(seed),
-        _ticksPerSecondPerStock = ticksPerSecondPerStock {
+  }) : _random = Random(seed),
+       _ticksPerSecondPerStock = ticksPerSecondPerStock {
     _latest = {
       for (final s in stocks)
         s.symbol: Quote(
@@ -85,7 +85,8 @@ class MarketFeed {
     final n = symbols.length;
     if (n == 0) return;
 
-    final expected = _ticksPerSecondPerStock * n * period.inMilliseconds / 1000.0 + _carry;
+    final expected =
+        _ticksPerSecondPerStock * n * period.inMilliseconds / 1000.0 + _carry;
     var count = expected.floor();
     _carry = expected - count;
     if (count <= 0) return;

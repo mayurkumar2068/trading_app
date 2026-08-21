@@ -19,11 +19,7 @@ class Watchlist {
     );
   }
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'symbols': symbols,
-      };
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'symbols': symbols};
 
   factory Watchlist.fromJson(Map<String, dynamic> json) {
     return Watchlist(

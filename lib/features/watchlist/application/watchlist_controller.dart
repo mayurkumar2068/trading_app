@@ -3,9 +3,10 @@ import 'package:trading_app/app/bootstrap.dart';
 import 'package:trading_app/core/id.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 
-final watchlistControllerProvider = NotifierProvider<WatchlistController, List<Watchlist>>(
-  WatchlistController.new,
-);
+final watchlistControllerProvider =
+    NotifierProvider<WatchlistController, List<Watchlist>>(
+      WatchlistController.new,
+    );
 
 class WatchlistController extends Notifier<List<Watchlist>> {
   @override
@@ -24,7 +25,10 @@ class WatchlistController extends Notifier<List<Watchlist>> {
   void create(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
-    _commit([...state, Watchlist(id: newId(), name: trimmed, symbols: const [])]);
+    _commit([
+      ...state,
+      Watchlist(id: newId(), name: trimmed, symbols: const []),
+    ]);
   }
 
   /// Returns false (and leaves state unchanged) if [name] is blank —
@@ -66,7 +70,10 @@ class WatchlistController extends Notifier<List<Watchlist>> {
   void reorderSymbols(String watchlistId, int oldIndex, int newIndex) {
     _commit([
       for (final w in state)
-        if (w.id == watchlistId) w.copyWith(symbols: _reordered(w.symbols, oldIndex, newIndex)) else w,
+        if (w.id == watchlistId)
+          w.copyWith(symbols: _reordered(w.symbols, oldIndex, newIndex))
+        else
+          w,
     ]);
   }
 

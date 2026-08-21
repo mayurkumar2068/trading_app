@@ -65,7 +65,8 @@ class Quote {
   }
 
   @override
-  int get hashCode => Object.hash(symbol, ltp, open, change, changePct, direction, tickId);
+  int get hashCode =>
+      Object.hash(symbol, ltp, open, change, changePct, direction, tickId);
 
   @override
   String toString() => 'Quote($symbol ltp=$ltp tick=$tickId)';

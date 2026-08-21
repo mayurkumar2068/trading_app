@@ -88,12 +88,15 @@ extension AppColorsX on BuildContext {
   Color get gainColor => _isDark ? AppColors.gainDark : AppColors.gain;
   Color get lossColor => _isDark ? AppColors.lossDark : AppColors.loss;
   Color get flatColor => _isDark ? AppColors.flatDark : AppColors.flat;
-  Color get gainFlashBg => _isDark ? AppColors.gainFlashBgDark : AppColors.gainFlashBg;
-  Color get lossFlashBg => _isDark ? AppColors.lossFlashBgDark : AppColors.lossFlashBg;
+  Color get gainFlashBg =>
+      _isDark ? AppColors.gainFlashBgDark : AppColors.gainFlashBg;
+  Color get lossFlashBg =>
+      _isDark ? AppColors.lossFlashBgDark : AppColors.lossFlashBg;
   Color get gainSoftBg => _isDark ? AppColors.gainSoftDark : AppColors.gainSoft;
   Color get lossSoftBg => _isDark ? AppColors.lossSoftDark : AppColors.lossSoft;
   Color get cardBg => _isDark ? AppColors.cardDark : AppColors.cardLight;
-  Color get borderColor => _isDark ? AppColors.borderDark : AppColors.borderLight;
+  Color get borderColor =>
+      _isDark ? AppColors.borderDark : AppColors.borderLight;
 }
 
 class AppTheme {
@@ -104,16 +107,21 @@ class AppTheme {
 
   static ThemeData _base(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.brand,
-      brightness: brightness,
-    ).copyWith(
-      primary: isDark ? AppColors.brandDark : AppColors.brand,
-      surface: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-      error: isDark ? AppColors.lossDark : AppColors.loss,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.brand,
+          brightness: brightness,
+        ).copyWith(
+          primary: isDark ? AppColors.brandDark : AppColors.brand,
+          surface: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+          error: isDark ? AppColors.lossDark : AppColors.loss,
+        );
 
-    final base = ThemeData(useMaterial3: true, colorScheme: scheme, brightness: brightness);
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      brightness: brightness,
+    );
     final cardColor = isDark ? AppColors.cardDark : AppColors.cardLight;
     final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
 
@@ -126,7 +134,9 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
       ),
       cardTheme: CardThemeData(
         color: cardColor,
@@ -137,7 +147,11 @@ class AppTheme {
           side: BorderSide(color: borderColor),
         ),
       ),
-      dividerTheme: DividerThemeData(color: borderColor, space: 1, thickness: 1),
+      dividerTheme: DividerThemeData(
+        color: borderColor,
+        space: 1,
+        thickness: 1,
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardColor,
         indicatorColor: scheme.primary.withValues(alpha: 0.14),
@@ -146,20 +160,31 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             fontSize: 12,
-            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-            color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
+        fillColor: isDark
+            ? Colors.white.withValues(alpha: 0.04)
+            : Colors.black.withValues(alpha: 0.03),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.lg,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
           borderSide: BorderSide(color: borderColor),
@@ -179,14 +204,18 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
           textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
           side: BorderSide(color: borderColor),
           textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
@@ -194,7 +223,9 @@ class AppTheme {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
@@ -209,7 +240,9 @@ class AppTheme {
       ),
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
       ),
       splashFactory: InkSparkle.splashFactory,
     );
@@ -218,12 +251,22 @@ class AppTheme {
   static TextTheme _textTheme(TextTheme base) {
     return base
         .copyWith(
-          headlineSmall: base.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4),
-          titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2),
+          headlineSmall: base.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
+          titleLarge: base.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.2,
+          ),
           titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           titleSmall: base.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-          bodyMedium: base.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-          bodyLarge: base.bodyLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          bodyMedium: base.bodyMedium?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+          bodyLarge: base.bodyLarge?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
           labelSmall: base.labelSmall?.copyWith(letterSpacing: 0.2),
         )
         .apply(fontSizeFactor: 1.0);

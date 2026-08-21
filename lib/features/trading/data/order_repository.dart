@@ -23,7 +23,9 @@ class PrefsOrderRepository implements OrderRepository {
     if (raw == null) return [];
     try {
       final list = jsonDecode(raw) as List;
-      return list.map((e) => Order.fromJson(e as Map<String, dynamic>)).toList();
+      return list
+          .map((e) => Order.fromJson(e as Map<String, dynamic>))
+          .toList();
     } catch (e, st) {
       debugPrint('OrderRepository: failed to parse orders ($e)\n$st');
       return [];
@@ -32,6 +34,9 @@ class PrefsOrderRepository implements OrderRepository {
 
   @override
   void save(List<Order> orders) {
-    _writer.write(StorageKeys.orders, jsonEncode(orders.map((o) => o.toJson()).toList()));
+    _writer.write(
+      StorageKeys.orders,
+      jsonEncode(orders.map((o) => o.toJson()).toList()),
+    );
   }
 }
