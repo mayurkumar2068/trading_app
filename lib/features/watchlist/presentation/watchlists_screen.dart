@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trading_app/app/motion.dart';
 import 'package:trading_app/app/theme.dart';
-import 'package:trading_app/app/widgets/empty_icon.dart';
+import 'package:trading_app/app/widgets/app_page_app_bar.dart';
 import 'package:trading_app/app/widgets/fade_slide_in.dart';
 import 'package:trading_app/app/widgets/pressable_scale.dart';
+import 'package:trading_app/core/app_strings.dart';
+import 'package:trading_app/core/constants.dart';
+import 'package:trading_app/features/profile/presentation/profile_sheet.dart';
 import 'package:trading_app/features/watchlist/application/watchlist_controller.dart';
+import 'package:trading_app/features/watchlist/presentation/create_watchlist_sheet.dart';
+import 'package:trading_app/features/watchlist/presentation/widgets/stock_pick_row.dart';
 
 class WatchlistsScreen extends ConsumerWidget {
   const WatchlistsScreen({super.key});
@@ -15,9 +21,13 @@ class WatchlistsScreen extends ConsumerWidget {
     final watchlists = ref.watch(watchlistControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Watchlists')),
+      appBar: AppRootAppBar(
+        title: AppStrings.watchlistsTitle,
+        subtitle: AppStrings.watchlistsSubtitle,
+        actions: const [ProfileAvatarButton()],
+      ),
       body: watchlists.isEmpty
-          ? _EmptyState(onCreate: () => _showCreateDialog(context, ref))
+          ? _EmptyState(onCreate: () => CreateWatchlistSheet.show(context))
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -31,7 +41,7 @@ class WatchlistsScreen extends ConsumerWidget {
                 final w = watchlists[index];
                 return FadeSlideIn(
                   key: ValueKey(w.id),
-                  delay: Duration(milliseconds: 35 * index),
+                  delay: AppMotion.staggerStep * index,
                   child: PressableScale(
                     onTap: () => context.push('/watchlists/${w.id}'),
                     child: Card(
@@ -46,15 +56,15 @@ class WatchlistsScreen extends ConsumerWidget {
                               width: 44,
                               height: 44,
                               decoration: BoxDecoration(
-                                color: AppColors.brand.withValues(alpha: 0.1),
+                                color: AppColors.brandSoft,
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.sm,
                                 ),
                               ),
                               alignment: Alignment.center,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.star_rounded,
-                                color: AppColors.brand,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                             ),
                             const SizedBox(width: AppSpacing.md),
@@ -98,11 +108,11 @@ class WatchlistsScreen extends ConsumerWidget {
                               itemBuilder: (context) => const [
                                 PopupMenuItem(
                                   value: 'rename',
-                                  child: Text('Rename'),
+                                  child: Text(AppStrings.rename),
                                 ),
                                 PopupMenuItem(
                                   value: 'delete',
-                                  child: Text('Delete'),
+                                  child: Text(AppStrings.delete),
                                 ),
                               ],
                             ),
@@ -117,22 +127,10 @@ class WatchlistsScreen extends ConsumerWidget {
       floatingActionButton: watchlists.isEmpty
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => _showCreateDialog(context, ref),
+              onPressed: () => CreateWatchlistSheet.show(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('New watchlist'),
+              label: const Text(AppStrings.newWatchlistFab),
             ),
-    );
-  }
-
-  void _showCreateDialog(BuildContext context, WidgetRef ref) {
-    _WatchlistNameSheet.show(
-      context,
-      title: 'New watchlist',
-      submitLabel: 'Create',
-      onSubmit: (name) {
-        ref.read(watchlistControllerProvider.notifier).create(name);
-        return true;
-      },
     );
   }
 
@@ -144,8 +142,8 @@ class WatchlistsScreen extends ConsumerWidget {
   ) {
     _WatchlistNameSheet.show(
       context,
-      title: 'Rename watchlist',
-      submitLabel: 'Save',
+      title: AppStrings.renameWatchlist,
+      submitLabel: AppStrings.save,
       initialName: currentName,
       onSubmit: (name) =>
           ref.read(watchlistControllerProvider.notifier).rename(id, name),
@@ -164,12 +162,12 @@ class WatchlistsScreen extends ConsumerWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
-        title: const Text('Delete watchlist?'),
-        content: Text('"$name" will be removed. This can\'t be undone.'),
+        title: const Text(AppStrings.deleteWatchlistTitle),
+        content: Text(AppStrings.deleteWatchlistBody(name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const Text(AppStrings.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.loss),
@@ -177,7 +175,7 @@ class WatchlistsScreen extends ConsumerWidget {
               ref.read(watchlistControllerProvider.notifier).delete(id);
               Navigator.pop(context);
             },
-            child: const Text('Delete'),
+            child: const Text(AppStrings.delete),
           ),
         ],
       ),
@@ -192,35 +190,95 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const EmptyIcon(icon: Icons.star_rounded),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'No watchlists yet',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Create a watchlist to track the stocks you care about.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: AppColors.brandSoft,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: AppColors.brand.withValues(alpha: 0.25),
               ),
             ),
-            const SizedBox(height: AppSpacing.xxl),
-            FilledButton.icon(
-              onPressed: onCreate,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Create a watchlist'),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.brandSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: Icon(
+                    Icons.star_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.noWatchlistsYet,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        AppStrings.selectStocks,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                FilledButton(
+                  onPressed: onCreate,
+                  child: const Text(AppStrings.create),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: Text(
+            AppStrings.allStocks,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.xxxl,
+            ),
+            itemCount: kSeedStocks.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+            itemBuilder: (context, index) {
+              final stock = kSeedStocks[index];
+              return StockPickRow(
+                stock: stock,
+                isSelected: false,
+                onToggle: onCreate,
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -254,9 +312,7 @@ class _WatchlistNameSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (_) => _WatchlistNameSheet(
         title: title,
         submitLabel: submitLabel,
@@ -285,60 +341,86 @@ class _WatchlistNameSheetState extends State<_WatchlistNameSheet> {
   void _submit() {
     final name = _controller.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Name cannot be blank');
+      setState(() => _error = AppStrings.watchlistNameBlank);
       return;
     }
     final ok = widget.onSubmit(name);
     if (ok) {
       Navigator.pop(context);
     } else {
-      setState(() => _error = 'Name cannot be blank');
+      setState(() => _error = AppStrings.watchlistNameBlank);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
+
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          AppSpacing.xl,
+      padding: EdgeInsets.only(bottom: bottom),
+      child: Material(
+        color: context.cardBg,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: context.borderColor,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-            ),
-            Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.lg),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(hintText: 'Name', errorText: _error),
-              onChanged: (_) {
-                if (_error != null) setState(() => _error = null);
-              },
-              onSubmitted: (_) => _submit(),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton(onPressed: _submit, child: Text(widget.submitLabel)),
-          ],
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                widget.title,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                AppStrings.watchlistNameHelper,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: AppStrings.watchlistNameLabel,
+                  hintText: AppStrings.watchlistNameHint,
+                  errorText: _error,
+                ),
+                onChanged: (_) {
+                  if (_error != null) setState(() => _error = null);
+                },
+                onSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              FilledButton(
+                onPressed: _submit,
+                child: Text(widget.submitLabel),
+              ),
+            ],
+          ),
         ),
       ),
     );

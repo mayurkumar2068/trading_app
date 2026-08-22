@@ -3,7 +3,13 @@ import 'dart:math';
 
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/money.dart';
+import 'package:trading_app/features/market/domain/candle.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
+
+/// Candle bucket width for the realtime chart. Short enough to feel live
+/// in a demo; long enough that 40 bars fit a phone width.
+const int kCandleBucketMs = 2000;
+const int kMaxCandlesPerSymbol = 48;
 
 /// The tick engine. A plain Dart object, independent of the widget tree —
 /// it is exposed via a Riverpod provider but does not depend on one, so
@@ -13,6 +19,10 @@ import 'package:trading_app/features/market/domain/quote.dart';
 /// never throttled — order execution reads from here. Rendering instead
 /// reads a throttled per-frame snapshot built by [TickCoalescer] from the
 /// [onTicks] callback this class fires.
+///
+/// Also maintains a rolling OHLC candle series per symbol so the stock
+/// detail screen can paint a Groww-style realtime chart without a
+/// separate network feed.
 class MarketFeed {
   MarketFeed({
     List<SeedStock> stocks = kSeedStocks,
@@ -33,51 +43,83 @@ class MarketFeed {
           tickId: 0,
         ),
     };
+    _candles = {for (final s in stocks) s.symbol: <CandleBar>[]};
+    _seedHistory(stocks);
   }
 
   final Random _random;
   double _ticksPerSecondPerStock;
   late final Map<String, Quote> _latest;
+  late final Map<String, List<CandleBar>> _candles;
   Timer? _timer;
 
-  /// Fractional symbol-ticks carried over between scheduler fires so the
-  /// configured rate is honoured on average even though each fire must
-  /// emit a whole number of ticks.
   double _carry = 0;
 
-  /// Fired once per scheduler tick with the set of symbols that moved.
-  /// [TickCoalescer] listens to this to mark rows dirty; it never fires
-  /// per-symbol, which is what keeps this a fixed-cost single timer
-  /// regardless of the configured rate.
   void Function(Set<String> dirtySymbols)? onTicks;
 
   Map<String, Quote> get latest => _latest;
+
+  /// Immutable snapshot of candle history for [symbol] (newest last).
+  List<CandleBar> candlesFor(String symbol) =>
+      List.unmodifiable(_candles[symbol] ?? const []);
 
   double get ticksPerSecondPerStock => _ticksPerSecondPerStock;
   set ticksPerSecondPerStock(double value) => _ticksPerSecondPerStock = value;
 
   bool get isRunning => _timer != null;
 
-  /// Starts the single scheduler timer. Idempotent.
   void start() {
     _timer ??= Timer.periodic(kSchedulerTick, (_) => _fire(kSchedulerTick));
   }
 
-  /// Stops the scheduler timer without losing state — call on
-  /// `AppLifecycleState.paused`.
   void pause() {
     _timer?.cancel();
     _timer = null;
   }
 
-  /// Advances prices by [elapsed] wall-clock time in a single catch-up
-  /// step, then resumes normal ticking. Called on `resume` so prices are
-  /// current on return rather than frozen at the moment of backgrounding.
   void catchUp(Duration elapsed) {
     if (elapsed > Duration.zero) {
       _fire(elapsed);
     }
     start();
+  }
+
+  /// Pre-fill ~40 synthetic bars so the chart isn't empty on cold start.
+  void _seedHistory(List<SeedStock> stocks) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final s in stocks) {
+      var price = s.openPaise.toDouble();
+      final list = _candles[s.symbol]!;
+      for (var i = kMaxCandlesPerSymbol; i >= 1; i--) {
+        final open = price.round();
+        final drift = 1 + (_random.nextDouble() - 0.48) * 0.004;
+        price = (price * drift).clamp(
+          open * (1 - kPriceBandFraction),
+          open * (1 + kPriceBandFraction),
+        );
+        final close = price.round().clamp(kPriceFloorPaise, 1 << 30);
+        final high = max(open, close) + _random.nextInt(40);
+        final low = min(open, close) - _random.nextInt(40);
+        list.add(
+          CandleBar(
+            openPaise: open,
+            highPaise: high,
+            lowPaise: max(kPriceFloorPaise, low),
+            closePaise: close,
+            bucketStartMs: now - i * kCandleBucketMs,
+          ),
+        );
+        price = close.toDouble();
+      }
+      // Align LTP to last seeded close so chart and quote agree at t0.
+      final last = list.last.closePaise;
+      final change = Money(last) - s.open;
+      _latest[s.symbol] = _latest[s.symbol]!.copyWith(
+        ltp: Money(last),
+        change: change,
+        changePct: s.openPaise == 0 ? 0.0 : change.paise / s.openPaise * 100,
+      );
+    }
   }
 
   void _fire(Duration period) {
@@ -91,8 +133,6 @@ class MarketFeed {
     _carry = expected - count;
     if (count <= 0) return;
 
-    // Cap a single fire's work so a long background catch-up can't emit
-    // an unbounded number of ticks synchronously on resume.
     count = min(count, n * 200);
 
     final dirty = <String>{};
@@ -112,7 +152,6 @@ class MarketFeed {
     final factor = 1 + kTickDriftMu + kTickVolatilitySigma * gauss;
     var newLtpPaise = (q.ltp.paise * factor).round();
 
-    // Guard: clamp to +-20% band around the day's open, hard floor at ₹1.
     final openPaise = q.open.paise;
     final band = (openPaise * kPriceBandFraction).round();
     final minPaise = max(kPriceFloorPaise, openPaise - band);
@@ -133,12 +172,33 @@ class MarketFeed {
       direction: direction,
       tickId: q.tickId + 1,
     );
+    _updateCandle(symbol, newLtpPaise);
+  }
+
+  void _updateCandle(String symbol, int paise) {
+    final list = _candles[symbol]!;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final bucket = now - (now % kCandleBucketMs);
+    if (list.isEmpty || list.last.bucketStartMs != bucket) {
+      list.add(
+        CandleBar(
+          openPaise: paise,
+          highPaise: paise,
+          lowPaise: paise,
+          closePaise: paise,
+          bucketStartMs: bucket,
+        ),
+      );
+      while (list.length > kMaxCandlesPerSymbol) {
+        list.removeAt(0);
+      }
+    } else {
+      list[list.length - 1] = list.last.copyWithClose(paise);
+    }
   }
 
   double? _spareGaussian;
 
-  /// Box-Muller transform, cached one-per-pair — `dart:math`'s `Random`
-  /// has no built-in gaussian sampler.
   double _nextGaussian() {
     final spare = _spareGaussian;
     if (spare != null) {

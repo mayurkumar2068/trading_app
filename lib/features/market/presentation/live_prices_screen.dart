@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trading_app/app/motion.dart';
 import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/app_page_app_bar.dart';
 import 'package:trading_app/app/widgets/fade_slide_in.dart';
 import 'package:trading_app/app/widgets/pressable_scale.dart';
 import 'package:trading_app/app/widgets/symbol_avatar.dart';
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
+import 'package:trading_app/features/profile/presentation/profile_sheet.dart';
 
 /// The stress-test screen: 10 rows, each subscribed to exactly one
 /// symbol's quote. At 10x tick rate this is 100 ticks/sec flowing
@@ -17,16 +21,9 @@ class LivePricesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Live Prices'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.tune_rounded),
-            tooltip: 'Debug settings',
-            onPressed: () => context.push('/debug-settings'),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
+      appBar: AppPageAppBar(
+        title: AppStrings.livePrices,
+        actions: const [ProfileAvatarButton()],
       ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(
@@ -39,7 +36,7 @@ class LivePricesScreen extends ConsumerWidget {
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) => FadeSlideIn(
           key: ValueKey(kSeedStocks[index].symbol),
-          delay: Duration(milliseconds: 35 * index),
+          delay: AppMotion.staggerStep * index,
           child: _LiveRow(stock: kSeedStocks[index]),
         ),
       ),
@@ -87,6 +84,11 @@ class _LiveRow extends StatelessWidget {
                 ),
               ),
               PriceCell(symbol: stock.symbol),
+              IconButton(
+                tooltip: AppStrings.chart,
+                icon: const Icon(Icons.candlestick_chart_rounded),
+                onPressed: () => context.push('/stock/${stock.symbol}'),
+              ),
             ],
           ),
         ),

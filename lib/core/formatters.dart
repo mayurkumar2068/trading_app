@@ -40,4 +40,12 @@ class AppFormatters {
 
   static String quantity(int qty) =>
       NumberFormat.decimalPattern('en_IN').format(qty);
+
+  static final DateFormat _dateTime = DateFormat('dd MMM yyyy, hh:mm a');
+
+  static String dateTime(DateTime dt) => _dateTime.format(dt);
+
+  /// Short receipt id, e.g. `#A3F2B91C`.
+  static String orderRef(String id) =>
+      '#${id.replaceAll('-', '').substring(0, 8).toUpperCase()}';
 }

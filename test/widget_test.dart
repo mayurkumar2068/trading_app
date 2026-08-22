@@ -1,12 +1,17 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/app/app.dart';
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/app/bootstrap.dart';
+import 'package:trading_app/data/store/schema.dart';
 
 void main() {
-  testWidgets('app boots to the live prices screen', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+  testWidgets('app boots to the explore dashboard', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      StorageKeys.onboardingDone: '1',
+    });
     final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
@@ -15,16 +20,16 @@ void main() {
         child: const TradingApp(),
       ),
     );
-    // Not pumpAndSettle: the market feed's periodic timer keeps
-    // scheduling frames forever by design, so "settle" never happens.
-    // Pump past the bootstrap future, the first frame, and the row
-    // list's staggered entrance animation (up to ~35ms * 9 rows + a
-    // 380ms fade/slide) so no Future.delayed timers are left pending
-    // when the test ends.
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
+    // Past splash min-visible, then past staggered FadeSlideIn delays.
+    await tester.pump(const Duration(milliseconds: 1700));
+    await tester.pump(const Duration(milliseconds: 800));
 
-    expect(find.text('Live Prices'), findsOneWidget);
-    expect(find.text('RELIA'), findsOneWidget);
+    expect(find.text(AppStrings.tabExplore), findsWidgets);
+    expect(find.text(AppStrings.allStocks), findsOneWidget);
+    expect(find.text('RELIANCE'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
   });
 }

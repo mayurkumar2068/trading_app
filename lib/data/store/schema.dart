@@ -9,21 +9,19 @@ class StorageKeys {
   static const wallet = 'wallet';
   static const holdings = 'holdings';
   static const orders = 'orders';
+  static const onboardingDone = 'onboarding_done';
+  static const sellTpin = 'sell_tpin';
 }
 
 /// Runs schema migrations in order, starting from whatever version is
 /// currently on disk (0 if the key is absent, i.e. a fresh install).
 ///
-/// There is exactly one version today, so this is a no-op that exists to
-/// give future migrations a documented place to live rather than being
-/// bolted on under pressure later.
+/// `_steps[i]` migrates from schema version `i` to `i + 1`.
 typedef MigrationStep = Future<void> Function();
 
 class SchemaMigrator {
   SchemaMigrator(this._steps);
 
-  /// Ordered list of migration steps. `_steps[i]` migrates from schema
-  /// version `i` to `i + 1`.
   final List<MigrationStep> _steps;
 
   Future<void> migrate({required int fromVersion}) async {

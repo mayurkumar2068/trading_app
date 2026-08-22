@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/app/bootstrap.dart';
+import 'package:trading_app/core/app_strings.dart';
+import 'package:trading_app/app/motion.dart';
 import 'package:trading_app/app/router.dart';
 import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/features/market/application/market_providers.dart';
+
+/// Holds the splash until bootstrap finishes *and* the brand beat plays.
+final splashReadyProvider = FutureProvider<BootstrapData>((ref) async {
+  final bootstrapFuture = ref.watch(appBootstrapProvider.future);
+  final results = await Future.wait<Object?>([
+    bootstrapFuture,
+    Future<void>.delayed(AppMotion.splashMinVisible),
+  ]);
+  return results.first as BootstrapData;
+});
 
 class TradingApp extends ConsumerWidget {
   const TradingApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bootstrap = ref.watch(appBootstrapProvider);
-    return bootstrap.when(
+    final splash = ref.watch(splashReadyProvider);
+    return splash.when(
       data: (_) => const _TradingAppShell(),
       loading: () => const _SplashApp(),
       error: (error, _) => _SplashApp(error: error.toString()),
@@ -19,11 +31,8 @@ class TradingApp extends ConsumerWidget {
   }
 }
 
-/// The bootstrap read (`SharedPreferences` + a handful of JSON blobs)
-/// resolves in a handful of milliseconds, so this is rarely on screen
-/// for long — but it's the first thing a cold launch renders, so it
-/// still gets the same brand treatment as everywhere else rather than a
-/// bare spinner.
+/// Groww-like splash: clean white (or dark ink) field, green mark, light
+/// progress — easy to read on camera without a heavy full-bleed gradient.
 class _SplashApp extends StatefulWidget {
   const _SplashApp({this.error});
 
@@ -35,113 +44,134 @@ class _SplashApp extends StatefulWidget {
 
 class _SplashAppState extends State<_SplashApp>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+  late final AnimationController _enter;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
+    _enter = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: AppMotion.splashEnter,
     )..forward();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _enter.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    final scaleAnim = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutBack,
+    final markScale = CurvedAnimation(
+      parent: _enter,
+      curve: const Interval(0, 0.55, curve: Curves.easeOutBack),
     );
-    final fadeAnim = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0, 0.6, curve: Curves.easeOut),
+    final fade = CurvedAnimation(
+      parent: _enter,
+      curve: const Interval(0, 0.5, curve: Curves.easeOut),
     );
+    final titleFade = CurvedAnimation(
+      parent: _enter,
+      curve: const Interval(0.3, 0.8, curve: Curves.easeOut),
+    );
+    final metaFade = CurvedAnimation(
+      parent: _enter,
+      curve: const Interval(0.55, 1, curve: Curves.easeOut),
+    );
+
+    final bg = isDark ? AppColors.surfaceDark : Colors.white;
+    final ink = isDark ? Colors.white : AppColors.ink;
+    final muted = isDark ? AppColors.flatDark : AppColors.inkMuted;
 
     return MaterialApp(
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? const [Color(0xFF1E1B4B), Color(0xFF0B0E14)]
-                  : const [Color(0xFF4F46E5), Color(0xFF6366F1)],
-            ),
-          ),
+        backgroundColor: bg,
+        body: SafeArea(
           child: Center(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ScaleTransition(
-                  scale: scaleAnim,
-                  child: FadeTransition(
-                    opacity: fadeAnim,
+                const Spacer(flex: 3),
+                FadeTransition(
+                  opacity: fade,
+                  child: ScaleTransition(
+                    scale: markScale,
                     child: Container(
                       width: 88,
                       height: 88,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: AppColors.brandSoft,
                         borderRadius: BorderRadius.circular(AppRadius.lg),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.28),
-                        ),
                       ),
                       child: const Icon(
                         Icons.candlestick_chart_rounded,
-                        color: Colors.white,
+                        color: AppColors.brandDeep,
                         size: 44,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.xxl),
                 FadeTransition(
-                  opacity: fadeAnim,
-                  child: const Text(
-                    'Trading App',
+                  opacity: titleFade,
+                  child: Text(
+                    AppStrings.appName,
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
+                      color: ink,
+                      fontSize: 28,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
+                      letterSpacing: -0.6,
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xxxl),
+                const SizedBox(height: AppSpacing.sm),
+                FadeTransition(
+                  opacity: titleFade,
+                  child: Text(
+                    AppStrings.appTagline,
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const Spacer(flex: 2),
                 if (widget.error == null)
                   FadeTransition(
-                    opacity: fadeAnim,
-                    child: SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        valueColor: AlwaysStoppedAnimation(
-                          Colors.white.withValues(alpha: 0.85),
+                    opacity: metaFade,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+                      child: SizedBox(
+                        width: 120,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: const LinearProgressIndicator(
+                            minHeight: 3,
+                            backgroundColor: AppColors.brandSoft,
+                            color: AppColors.brandDeep,
+                          ),
                         ),
                       ),
                     ),
                   )
                 else
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xxxl,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.xxxl,
+                      0,
+                      AppSpacing.xxxl,
+                      AppSpacing.xxxl,
                     ),
                     child: Text(
-                      'Failed to start: ${widget.error}',
+                      AppStrings.bootstrapFailed(widget.error!),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white70),
+                      style: TextStyle(color: muted),
                     ),
                   ),
               ],
@@ -153,10 +183,6 @@ class _SplashAppState extends State<_SplashApp>
   }
 }
 
-/// Owns the `AppLifecycleListener`-equivalent wiring: pause the feed on
-/// `paused`, catch it up on `resumed`, and flush any debounced writes
-/// before the process can be killed. In-app navigation needs none of
-/// this — the feed never belonged to a widget.
 class _TradingAppShell extends ConsumerStatefulWidget {
   const _TradingAppShell();
 
@@ -203,7 +229,7 @@ class _TradingAppShellState extends ConsumerState<_TradingAppShell>
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
-      title: 'Trading App',
+      title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

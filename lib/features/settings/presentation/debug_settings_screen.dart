@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/app_page_app_bar.dart';
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/features/market/application/market_providers.dart';
 
@@ -17,7 +19,7 @@ class DebugSettingsScreen extends ConsumerWidget {
     final overall = rate * kSeedStocks.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Debug Settings')),
+      appBar: const AppPageAppBar(title: AppStrings.debugSettings),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
@@ -33,13 +35,13 @@ class DebugSettingsScreen extends ConsumerWidget {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: AppColors.brand.withValues(alpha: 0.1),
+                          color: AppColors.brandSoft,
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.speed_rounded,
-                          color: AppColors.brand,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                       const SizedBox(width: AppSpacing.md),
@@ -48,11 +50,11 @@ class DebugSettingsScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Tick rate',
+                              AppStrings.tickRate,
                               style: Theme.of(context).textTheme.titleSmall,
                             ),
                             Text(
-                              '${rate.toStringAsFixed(1)}/sec/stock · ${overall.toStringAsFixed(0)}/sec overall',
+                              AppStrings.tickRateSummary(rate, overall),
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: Theme.of(
@@ -81,7 +83,7 @@ class DebugSettingsScreen extends ConsumerWidget {
                       final target = kDefaultTicksPerSecondPerStock * preset;
                       final selected = (rate - target).abs() < 0.01;
                       return ChoiceChip(
-                        label: Text('${preset.toInt()}x'),
+                        label: Text(AppStrings.tickPreset(preset.toInt())),
                         selected: selected,
                         onSelected: (_) =>
                             ref.read(tickRateProvider.notifier).state = target,
@@ -112,9 +114,7 @@ class DebugSettingsScreen extends ConsumerWidget {
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
-                    'Push the rate to 10x and watch Live Prices — only ticked cells '
-                    'repaint, and frame pacing stays smooth because the coalescer '
-                    'caps repaints at one per frame regardless of tick rate.',
+                    AppStrings.tickRateHint,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),

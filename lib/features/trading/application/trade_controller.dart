@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/failures.dart';
 import 'package:trading_app/core/id.dart';
 import 'package:trading_app/core/result.dart';
@@ -33,7 +34,7 @@ class TradeController {
     final feed = _ref.read(marketFeedProvider);
     final quote = feed.latest[symbol];
     if (quote == null) {
-      return const Result.failure(NotFoundFailure('Unknown symbol'));
+      return const Result.failure(NotFoundFailure(AppStrings.unknownSymbol));
     }
     final ltp =
         quote.ltp; // ONE authoritative read — not the throttled UI snapshot
@@ -65,23 +66,25 @@ class TradeController {
       holdings.applySell(symbol, qty, ltp);
     }
 
-    _ref
-        .read(ordersControllerProvider.notifier)
-        .append(
+    final orderId = newId();
+    final filledAt = DateTime.now();
+    _ref.read(ordersControllerProvider.notifier).append(
           Order(
-            id: newId(),
+            id: orderId,
             symbol: symbol,
             side: side,
             qty: qty,
             priceAtFill: ltp,
             value: value,
-            timestamp: DateTime.now(),
+            timestamp: filledAt,
           ),
         );
 
     final newBalance = _ref.read(walletControllerProvider).balance;
     return Result.success(
       Fill(
+        id: orderId,
+        filledAt: filledAt,
         symbol: symbol,
         side: side,
         qty: qty,

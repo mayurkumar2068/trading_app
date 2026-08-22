@@ -19,7 +19,7 @@ void main() {
         ltp: ltp,
         wallet: wallet,
         holding: null,
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
       );
       expect(result.isFailure, isTrue);
       expect(result.failureOrNull, isA<ValidationFailure>());
@@ -32,7 +32,7 @@ void main() {
         ltp: ltp,
         wallet: wallet,
         holding: null,
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
       );
       expect(result.isFailure, isTrue);
     });
@@ -44,7 +44,7 @@ void main() {
         ltp: ltp,
         wallet: wallet,
         holding: null,
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
       );
       expect(result.isFailure, isTrue);
     });
@@ -56,7 +56,7 @@ void main() {
         ltp: ltp,
         wallet: wallet,
         holding: null,
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
       );
       expect(result.isFailure, isTrue);
       expect(result.failureOrNull, isA<InsufficientBalanceFailure>());
@@ -69,14 +69,14 @@ void main() {
         ltp: ltp,
         wallet: wallet,
         holding: null,
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
       );
       expect(result.isSuccess, isTrue);
     });
 
     test('sell exceeding held quantity is blocked', () {
       const holding = Holding(
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
         qty: 5,
         totalCost: Money(142525),
       );
@@ -86,7 +86,7 @@ void main() {
         ltp: ltp,
         wallet: wallet,
         holding: holding,
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
       );
       expect(result.isFailure, isTrue);
       expect(result.failureOrNull, isA<InsufficientHoldingFailure>());
@@ -100,7 +100,7 @@ void main() {
         ltp: ltp,
         wallet: wallet,
         holding: null,
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
       );
       expect(result.isFailure, isTrue);
       expect(result.failureOrNull!.message, contains('0 shares'));
@@ -108,7 +108,7 @@ void main() {
 
     test('sell within held quantity succeeds', () {
       const holding = Holding(
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
         qty: 10,
         totalCost: Money(285050),
       );
@@ -118,7 +118,7 @@ void main() {
         ltp: ltp,
         wallet: wallet,
         holding: holding,
-        symbol: 'RELIA',
+        symbol: 'RELIANCE',
       );
       expect(result.isSuccess, isTrue);
     });

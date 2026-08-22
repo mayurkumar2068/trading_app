@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/features/market/data/market_feed.dart';
 import 'package:trading_app/features/market/data/tick_coalescer.dart';
+import 'package:trading_app/features/market/domain/candle.dart';
 import 'package:trading_app/features/market/domain/market_snapshot.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
@@ -72,4 +73,19 @@ class MarketSnapshotNotifier extends Notifier<MarketSnapshot> {
 /// same price": every subscriber reads the same map entry.
 final quoteProvider = Provider.family<Quote?, String>((ref, symbol) {
   return ref.watch(marketSnapshotProvider.select((s) => s.quotes[symbol]));
+});
+
+/// Rolling OHLC series for [symbol]. Re-reads the feed whenever the
+/// coalesced frame advances so the chart animates with the tape.
+final candlesProvider = Provider.family<List<CandleBar>, String>((ref, symbol) {
+  ref.watch(marketSnapshotProvider.select((s) => s.frameId));
+  return ref.watch(marketFeedProvider).candlesFor(symbol);
+});
+
+/// Top movers by absolute day change % — for the Groww-style dashboard.
+final topMoversProvider = Provider<List<Quote>>((ref) {
+  final quotes = ref.watch(marketSnapshotProvider.select((s) => s.quotes));
+  final list = quotes.values.toList()
+    ..sort((a, b) => b.changePct.abs().compareTo(a.changePct.abs()));
+  return list.take(5).toList(growable: false);
 });

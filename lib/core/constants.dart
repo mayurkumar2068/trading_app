@@ -1,8 +1,6 @@
 import 'money.dart';
 
-/// Static seed data for the simulated market. Ten NSE-style large caps,
-/// picked for a spread of price magnitudes (₹450 to ₹3900) so the UI is
-/// exercised across different digit counts and rounding behaviour.
+/// Static seed data — the 10 stocks required by the assignment brief.
 class SeedStock {
   const SeedStock(this.symbol, this.name, this.openPaise);
 
@@ -14,52 +12,48 @@ class SeedStock {
 }
 
 const List<SeedStock> kSeedStocks = [
-  SeedStock('RELIA', 'Relia Industries', 285050),
-  SeedStock('TCSOF', 'TCS Software', 384025),
-  SeedStock('HDFCB', 'HDFC Bankcorp', 165030),
-  SeedStock('INFOS', 'Infosoft Ltd', 178560),
-  SeedStock('ICICB', 'ICICI Banking', 121075),
-  SeedStock('BHARTI', 'Bharti Telecom', 154020),
-  SeedStock('ITCLT', 'ITC Consumer', 45080),
-  SeedStock('SBINB', 'SBI National Bank', 82040),
-  SeedStock('LTIMD', 'LTI Digital', 590015),
-  SeedStock('MARUT', 'Maruti Motors', 1128000),
+  SeedStock('RELIANCE', 'Reliance Industries', 285050),
+  SeedStock('TCS', 'Tata Consultancy', 384025),
+  SeedStock('INFY', 'Infosys Ltd', 178560),
+  SeedStock('HDFCBANK', 'HDFC Bank', 165030),
+  SeedStock('ICICIBANK', 'ICICI Bank', 121075),
+  SeedStock('SBIN', 'State Bank of India', 82040),
+  SeedStock('ITC', 'ITC Ltd', 45080),
+  SeedStock('LT', 'Larsen & Toubro', 359015),
+  SeedStock('BHARTIARTL', 'Bharti Airtel', 154020),
+  SeedStock('AXISBANK', 'Axis Bank', 112800),
 ];
 
 const List<String> kSymbols = [
-  'RELIA',
-  'TCSOF',
-  'HDFCB',
-  'INFOS',
-  'ICICB',
-  'BHARTI',
-  'ITCLT',
-  'SBINB',
-  'LTIMD',
-  'MARUT',
+  'RELIANCE',
+  'TCS',
+  'INFY',
+  'HDFCBANK',
+  'ICICIBANK',
+  'SBIN',
+  'ITC',
+  'LT',
+  'BHARTIARTL',
+  'AXISBANK',
 ];
 
 /// Tick engine tuning. Per-tick drift and volatility chosen so moves look
 /// like a real tape rather than noise (0.02%-0.15% typical per tick).
-const double kTickDriftMu = 0.0005; // slight upward drift, mean
-const double kTickVolatilitySigma = 0.0012; // gaussian std dev
+const double kTickDriftMu = 0.0005;
+const double kTickVolatilitySigma = 0.0012;
 
-/// Guard rails so a long-running random walk can't drift to absurdity.
-const double kPriceBandFraction = 0.20; // +-20% of day's open
-const int kPriceFloorPaise = 100; // hard floor, ₹1
+const double kPriceBandFraction = 0.20;
+const int kPriceFloorPaise = 100;
 
-/// One scheduler timer fires at this cadence; each fire computes how many
-/// symbol-ticks to emit this period from the configured rate.
 const Duration kSchedulerTick = Duration(milliseconds: 50);
 
-/// Default simulated tick rate: ticks per second, per stock.
 const double kDefaultTicksPerSecondPerStock = 2.0;
 const List<double> kTickRatePresets = [1, 5, 10];
 
-/// Wallet seed balance on first run: ₹10,00,000.
 const Money kSeedWalletBalance = Money(1000000 * 100);
 
-const int kSchemaVersion = 1;
+/// Bumped when the assignment symbol set replaced the placeholder tickers.
+const int kSchemaVersion = 2;
 
 final Map<String, SeedStock> kSeedStocksBySymbol = {
   for (final s in kSeedStocks) s.symbol: s,

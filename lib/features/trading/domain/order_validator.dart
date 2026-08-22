@@ -1,3 +1,4 @@
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/failures.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/result.dart';
@@ -25,13 +26,13 @@ class OrderValidator {
   }) {
     if (qty <= 0) {
       return const Result.failure(
-        ValidationFailure('Enter a quantity greater than 0'),
+        ValidationFailure(AppStrings.qtyMustBePositive),
       );
     }
     if (qty.toString().length > kMaxQuantityDigits) {
       return Result.failure(
         ValidationFailure(
-          'Quantity can have at most $kMaxQuantityDigits digits',
+          AppStrings.qtyMaxDigits(kMaxQuantityDigits),
         ),
       );
     }
@@ -41,7 +42,10 @@ class OrderValidator {
       if (orderValue > wallet.balance) {
         return Result.failure(
           InsufficientBalanceFailure(
-            'Order value ${_fmt(orderValue)} exceeds available balance ${_fmt(wallet.balance)}',
+            AppStrings.orderExceedsBalance(
+              _fmt(orderValue),
+              _fmt(wallet.balance),
+            ),
           ),
         );
       }
@@ -50,7 +54,7 @@ class OrderValidator {
       if (qty > heldQty) {
         return Result.failure(
           InsufficientHoldingFailure(
-            'You hold only $heldQty shares of $symbol',
+            AppStrings.heldSharesOnly(heldQty, symbol),
           ),
         );
       }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:trading_app/app/theme.dart';
 
-/// A soft-tinted circular icon badge used to anchor empty-state copy.
+/// Soft green circular icon badge used to anchor empty-state copy.
 class EmptyIcon extends StatelessWidget {
   const EmptyIcon({super.key, required this.icon});
 
@@ -9,13 +10,13 @@ class EmptyIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 88,
-      height: 88,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+      width: 96,
+      height: 96,
+      decoration: const BoxDecoration(
+        color: AppColors.brandSoft,
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, size: 40, color: Theme.of(context).colorScheme.primary),
+      child: Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
     );
   }
 }

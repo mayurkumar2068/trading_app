@@ -2,18 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/theme.dart';
-import 'package:trading_app/app/widgets/empty_icon.dart';
+import 'package:trading_app/app/widgets/app_header_icon_button.dart';
+import 'package:trading_app/app/widgets/app_page_app_bar.dart';
 import 'package:trading_app/app/widgets/symbol_avatar.dart';
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
 import 'package:trading_app/features/watchlist/application/watchlist_controller.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/presentation/symbol_picker_sheet.dart';
+import 'package:trading_app/features/watchlist/presentation/widgets/stock_pick_row.dart';
 
 class WatchlistDetailScreen extends ConsumerWidget {
   const WatchlistDetailScreen({super.key, required this.watchlistId});
 
   final String watchlistId;
+
+  void _toggle(WidgetRef ref, String symbol, bool isAdded) {
+    final ctrl = ref.read(watchlistControllerProvider.notifier);
+    if (isAdded) {
+      ctrl.removeSymbol(watchlistId, symbol);
+    } else {
+      ctrl.addSymbol(watchlistId, symbol);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,41 +39,50 @@ class WatchlistDetailScreen extends ConsumerWidget {
     }
 
     if (watchlist == null) {
-      return const Scaffold(body: Center(child: Text('Watchlist not found')));
+      return const Scaffold(
+        body: Center(child: Text(AppStrings.watchlistNotFound)),
+      );
     }
     final w = watchlist;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(w.name),
+      appBar: AppPageAppBar(
+        title: w.name,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add_rounded),
-            onPressed: () => SymbolPickerSheet.show(
-              context,
-              watchlistId: w.id,
-              alreadyAdded: w.symbols,
-            ),
+          AppHeaderIconButton(
+            icon: Icons.search_rounded,
+            tooltip: AppStrings.searchStocks,
+            onPressed: () =>
+                SymbolPickerSheet.show(context, watchlistId: w.id),
           ),
-          const SizedBox(width: AppSpacing.sm),
         ],
       ),
-      body: w.symbols.isEmpty
-          ? _EmptyWatchlist(
-              onAdd: () => SymbolPickerSheet.show(
-                context,
-                watchlistId: w.id,
-                alreadyAdded: w.symbols,
-              ),
-            )
-          : ReorderableListView.builder(
-              buildDefaultDragHandles: false,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (w.symbols.isNotEmpty) ...[
+            Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
                 AppSpacing.sm,
                 AppSpacing.lg,
-                AppSpacing.xxxl,
+                AppSpacing.sm,
               ),
+              child: Text(
+                AppStrings.inYourList,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+            ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              buildDefaultDragHandles: false,
               itemCount: w.symbols.length,
               onReorder: (oldIndex, newIndex) {
                 ref
@@ -71,7 +92,7 @@ class WatchlistDetailScreen extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final symbol = w.symbols[index];
                 return Padding(
-                  key: ValueKey(symbol),
+                  key: ValueKey('order-$symbol'),
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: _WatchlistRow(
                     index: index,
@@ -81,14 +102,50 @@ class WatchlistDetailScreen extends ConsumerWidget {
                 );
               },
             ),
+            const Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg),
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
+            child: Text(
+              AppStrings.allStocks,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.xxxl,
+              ),
+              itemCount: kSeedStocks.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (context, index) {
+                final stock = kSeedStocks[index];
+                final isAdded = w.symbols.contains(stock.symbol);
+                return StockPickRow(
+                  key: ValueKey('pick-${stock.symbol}'),
+                  stock: stock,
+                  isSelected: isAdded,
+                  onToggle: () => _toggle(ref, stock.symbol, isAdded),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// Keyed by symbol, and resolves its own quote by symbol — never by
-/// index — inside [PriceCell]. This is the whole mechanism behind
-/// "reorder can't mis-bind a price": the row never receives a price as a
-/// parameter and never knows its position in the list.
+/// Keyed by symbol — [PriceCell] resolves its own quote; reorder-safe.
 class _WatchlistRow extends ConsumerWidget {
   const _WatchlistRow({
     required this.index,
@@ -126,9 +183,9 @@ class _WatchlistRow extends ConsumerWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            content: Text('Removed $symbol'),
+            content: Text(AppStrings.removedSymbol(symbol)),
             action: SnackBarAction(
-              label: 'Undo',
+              label: AppStrings.undo,
               onPressed: () => ref
                   .read(watchlistControllerProvider.notifier)
                   .addSymbol(watchlistId, symbol),
@@ -137,47 +194,64 @@ class _WatchlistRow extends ConsumerWidget {
         );
       },
       child: Card(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () => context.push('/ticket/$symbol'),
-          onLongPress: () => _showRemoveMenu(context, ref),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              children: [
-                ReorderableDragStartListener(
-                  index: index,
-                  child: Icon(
-                    Icons.drag_indicator_rounded,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              ReorderableDragStartListener(
+                index: index,
+                child: Icon(
+                  Icons.drag_indicator_rounded,
+                  color: Theme.of(context).colorScheme.outline,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                SymbolAvatar(symbol: symbol, size: 40),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        symbol,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        stock.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  onTap: () => context.push('/ticket/$symbol'),
+                  onLongPress: () => _showRemoveMenu(context, ref),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        SymbolAvatar(symbol: symbol, size: 40),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                symbol,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                stock.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                        PriceCell(symbol: symbol, dense: true),
+                      ],
+                    ),
                   ),
                 ),
-                PriceCell(symbol: symbol, dense: true),
-              ],
-            ),
+              ),
+              IconButton(
+                tooltip: AppStrings.chartAndLevels,
+                icon: const Icon(Icons.candlestick_chart_rounded),
+                onPressed: () => context.push('/stock/$symbol'),
+              ),
+            ],
           ),
         ),
       ),
@@ -187,59 +261,35 @@ class _WatchlistRow extends ConsumerWidget {
   void _showRemoveMenu(BuildContext context, WidgetRef ref) {
     showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-      ),
-      builder: (context) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.delete_outline_rounded),
-          title: const Text('Remove from watchlist'),
-          onTap: () {
-            ref
-                .read(watchlistControllerProvider.notifier)
-                .removeSymbol(watchlistId, symbol);
-            Navigator.pop(context);
-          },
+      backgroundColor: Colors.transparent,
+      builder: (context) => Material(
+        color: context.cardBg,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.lg),
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyWatchlist extends StatelessWidget {
-  const _EmptyWatchlist({required this.onAdd});
-
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const EmptyIcon(icon: Icons.playlist_add_rounded),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'This watchlist is empty',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Add stocks to start tracking their price.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+        clipBehavior: Clip.antiAlias,
+        child: SafeArea(
+          child: InkWell(
+            onTap: () {
+              ref
+                  .read(watchlistControllerProvider.notifier)
+                  .removeSymbol(watchlistId, symbol);
+              Navigator.pop(context);
+            },
+            child: const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Row(
+                children: [
+                  Icon(Icons.delete_outline_rounded, color: AppColors.loss),
+                  SizedBox(width: AppSpacing.md),
+                  Text(
+                    AppStrings.removeFromWatchlist,
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: AppSpacing.xxl),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add stocks'),
-            ),
-          ],
+          ),
         ),
       ),
     );

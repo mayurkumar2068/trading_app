@@ -5,6 +5,8 @@ import 'package:trading_app/features/trading/domain/order_side.dart';
 /// screen renders.
 class Fill {
   const Fill({
+    required this.id,
+    required this.filledAt,
     required this.symbol,
     required this.side,
     required this.qty,
@@ -13,6 +15,8 @@ class Fill {
     required this.newBalance,
   });
 
+  final String id;
+  final DateTime filledAt;
   final String symbol;
   final OrderSide side;
   final int qty;

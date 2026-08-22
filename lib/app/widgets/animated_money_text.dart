@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trading_app/app/motion.dart';
 import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/core/money.dart';
 
@@ -18,7 +19,7 @@ class AnimatedMoneyText extends StatefulWidget {
     super.key,
     required this.value,
     this.style,
-    this.duration = const Duration(milliseconds: 450),
+    this.duration = AppMotion.moneyCount,
   });
 
   final Money value;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trading_app/app/motion.dart';
 
 /// A tactile press-down scale, replacing (not layering on top of) an
 /// `InkWell` for rows where the scale itself should read as the tap
@@ -40,7 +41,7 @@ class _PressableScaleState extends State<PressableScale> {
       onLongPress: widget.onLongPress,
       child: AnimatedScale(
         scale: _pressed ? widget.scale : 1.0,
-        duration: const Duration(milliseconds: 110),
+        duration: AppMotion.press,
         curve: Curves.easeOut,
         child: widget.child,
       ),

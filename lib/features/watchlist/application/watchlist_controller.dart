@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/app/bootstrap.dart';
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/id.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 
@@ -23,12 +24,28 @@ class WatchlistController extends Notifier<List<Watchlist>> {
   }
 
   void create(String name) {
+    createWithSymbols(name, const []);
+  }
+
+  /// Creates a watchlist and returns its id, or null if [name] is blank.
+  String? createWithSymbols(String name, List<String> symbols) {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty) return null;
+    final id = newId();
     _commit([
       ...state,
-      Watchlist(id: newId(), name: trimmed, symbols: const []),
+      Watchlist(id: id, name: trimmed, symbols: symbols),
     ]);
+    return id;
+  }
+
+  /// Next unused default name: Watchlist 1, Watchlist 2, …
+  String suggestName() {
+    for (var i = 1; i < 1000; i++) {
+      final candidate = AppStrings.defaultWatchlistName(i);
+      if (!state.any((w) => w.name == candidate)) return candidate;
+    }
+    return AppStrings.defaultWatchlistName(state.length + 1);
   }
 
   /// Returns false (and leaves state unchanged) if [name] is blank —

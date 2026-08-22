@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trading_app/app/motion.dart';
 
 /// A fade + slide-up push transition, used for every top-level route
 /// (ticket, confirmation, watchlist detail, debug settings) so
@@ -12,8 +13,8 @@ CustomTransitionPage<void> fadeSlideUpPage({
   return CustomTransitionPage<void>(
     key: state.pageKey,
     child: child,
-    transitionDuration: const Duration(milliseconds: 340),
-    reverseTransitionDuration: const Duration(milliseconds: 260),
+    transitionDuration: AppMotion.pagePush,
+    reverseTransitionDuration: AppMotion.pagePop,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,
@@ -23,7 +24,7 @@ CustomTransitionPage<void> fadeSlideUpPage({
         opacity: curved,
         child: SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(0, 0.035),
+            begin: const Offset(0, 0.05),
             end: Offset.zero,
           ).animate(curved),
           child: child,

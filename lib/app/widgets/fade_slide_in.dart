@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trading_app/app/motion.dart';
 
 /// A one-shot fade + slide-up entrance, played once when the widget is
 /// first mounted. Wrap list rows with an index-scaled [delay] to get a
@@ -14,8 +15,8 @@ class FadeSlideIn extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 380),
-    this.offset = const Offset(0, 0.06),
+    this.duration = AppMotion.fadeSlideIn,
+    this.offset = const Offset(0, 0.08),
   });
 
   final Widget child;

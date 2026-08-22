@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trading_app/app/bootstrap.dart';
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/app/page_transitions.dart';
+import 'package:trading_app/app/widgets/modern_bottom_nav.dart';
+import 'package:trading_app/features/market/presentation/dashboard_screen.dart';
 import 'package:trading_app/features/market/presentation/live_prices_screen.dart';
+import 'package:trading_app/features/market/presentation/stock_detail_screen.dart';
+import 'package:trading_app/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:trading_app/features/portfolio/presentation/holdings_screen.dart';
 import 'package:trading_app/features/settings/presentation/debug_settings_screen.dart';
 import 'package:trading_app/features/trading/domain/fill.dart';
@@ -12,12 +18,39 @@ import 'package:trading_app/features/trading/presentation/ticket_screen.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_detail_screen.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlists_screen.dart';
 
-final routerProvider = Provider<GoRouter>((ref) => _buildRouter());
+/// Session flag seeded from bootstrap; flipped when onboarding completes
+/// without recreating [GoRouter].
+final onboardingDoneProvider = StateProvider<bool>((ref) {
+  return ref.watch(appBootstrapProvider).requireValue.onboardingDone;
+});
 
-GoRouter _buildRouter() {
+final _routerRefreshProvider = Provider<ValueNotifier<int>>((ref) {
+  final notifier = ValueNotifier(0);
+  ref.listen<bool>(onboardingDoneProvider, (_, _) {
+    notifier.value++;
+  });
+  ref.onDispose(notifier.dispose);
+  return notifier;
+});
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ref.watch(_routerRefreshProvider);
+
   return GoRouter(
-    initialLocation: '/prices',
+    initialLocation: ref.read(onboardingDoneProvider) ? '/home' : '/onboarding',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final done = ref.read(onboardingDoneProvider);
+      final onOnboarding = state.matchedLocation == '/onboarding';
+      if (!done && !onOnboarding) return '/onboarding';
+      if (done && onOnboarding) return '/home';
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             _RootShell(navigationShell: navigationShell),
@@ -25,8 +58,8 @@ GoRouter _buildRouter() {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/prices',
-                builder: (context, state) => const LivePricesScreen(),
+                path: '/home',
+                builder: (context, state) => const DashboardScreen(),
               ),
             ],
           ),
@@ -60,6 +93,20 @@ GoRouter _buildRouter() {
         ],
       ),
       GoRoute(
+        path: '/stock/:symbol',
+        pageBuilder: (context, state) => fadeSlideUpPage(
+          state: state,
+          child: StockDetailScreen(symbol: state.pathParameters['symbol']!),
+        ),
+      ),
+      GoRoute(
+        path: '/prices',
+        pageBuilder: (context, state) => fadeSlideUpPage(
+          state: state,
+          child: const LivePricesScreen(),
+        ),
+      ),
+      GoRoute(
         path: '/ticket/:symbol',
         pageBuilder: (context, state) {
           final symbol = state.pathParameters['symbol']!;
@@ -86,28 +133,42 @@ GoRouter _buildRouter() {
       ),
     ],
   );
-}
+});
 
 class _RootShell extends StatelessWidget {
   const _RootShell({required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
+  static final _tabs = [
+    ModernTabItem(
+      label: AppStrings.tabExplore,
+      icon: Icons.explore_outlined,
+      activeIcon: Icons.explore_rounded,
+    ),
+    ModernTabItem(
+      label: AppStrings.tabWatchlists,
+      icon: Icons.star_outline_rounded,
+      activeIcon: Icons.star_rounded,
+    ),
+    ModernTabItem(
+      label: AppStrings.tabHoldings,
+      icon: Icons.pie_chart_outline_rounded,
+      activeIcon: Icons.pie_chart_rounded,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (i) => navigationShell.goBranch(
+      bottomNavigationBar: ModernBottomNav(
+        currentIndex: navigationShell.currentIndex,
+        items: _tabs,
+        onTap: (i) => navigationShell.goBranch(
           i,
           initialLocation: i == navigationShell.currentIndex,
         ),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.show_chart), label: 'Prices'),
-          NavigationDestination(icon: Icon(Icons.star), label: 'Watchlists'),
-          NavigationDestination(icon: Icon(Icons.pie_chart), label: 'Holdings'),
-        ],
       ),
     );
   }

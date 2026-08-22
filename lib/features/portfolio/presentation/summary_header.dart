@@ -31,13 +31,13 @@ class SummaryHeader extends ConsumerWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? const [Color(0xFF312E81), Color(0xFF1E1B4B)]
-              : const [Color(0xFF4F46E5), Color(0xFF6366F1)],
+              ? const [Color(0xFF005C4B), AppColors.brandInk]
+              : const [AppColors.brandDeep, AppColors.brand],
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.brand.withValues(alpha: isDark ? 0.0 : 0.22),
-            blurRadius: 24,
+            color: AppColors.brandDeep.withValues(alpha: isDark ? 0.0 : 0.22),
+            blurRadius: 20,
             offset: const Offset(0, 10),
           ),
         ],
@@ -48,7 +48,7 @@ class SummaryHeader extends ConsumerWidget {
           Text(
             'Current value',
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.75),
+              color: Colors.white.withValues(alpha: 0.85),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -72,8 +72,8 @@ class SummaryHeader extends ConsumerWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
                   '${pnl.isNegative ? '' : '+'}${AppFormatters.signedMoney(pnl)} (${AppFormatters.percent(pnlPct)})',
@@ -88,7 +88,7 @@ class SummaryHeader extends ConsumerWidget {
               Text(
                 'Invested ${AppFormatters.money(invested)}',
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.75),
+                  color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),

@@ -4,6 +4,7 @@ import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/data/store/debounced_writer.dart';
 import 'package:trading_app/data/store/key_value_store.dart';
 import 'package:trading_app/data/store/prefs_store.dart';
+import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/data/store/schema.dart';
 import 'package:trading_app/features/portfolio/data/holdings_repository.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
@@ -71,12 +72,16 @@ class BootstrapData {
     required this.wallet,
     required this.holdings,
     required this.orders,
+    required this.onboardingDone,
+    required this.sellTpin,
   });
 
   final List<Watchlist> watchlists;
   final Wallet wallet;
   final List<Holding> holdings;
   final List<Order> orders;
+  final bool onboardingDone;
+  final String sellTpin;
 }
 
 final appBootstrapProvider = FutureProvider<BootstrapData>((ref) async {
@@ -84,10 +89,16 @@ final appBootstrapProvider = FutureProvider<BootstrapData>((ref) async {
 
   final schemaRaw = await kv.read(StorageKeys.schemaVersion);
   final currentVersion = schemaRaw != null ? (int.tryParse(schemaRaw) ?? 0) : 0;
-  // No migrations exist yet (schema v1 is the first version) — the
-  // migrator is wired up so a future bump has a documented place to add
-  // a step, rather than being bolted on under deadline pressure.
-  await SchemaMigrator(const []).migrate(fromVersion: currentVersion);
+  // v1 → v2: assignment symbol set replaced placeholders — wipe lists that
+  // may still reference RELIA / TCSOF / etc.
+  await SchemaMigrator([
+    () async {}, // 0 → 1 (noop placeholder for the original schema)
+    () async {
+      await kv.write(StorageKeys.watchlists, '[]');
+      await kv.write(StorageKeys.holdings, '[]');
+      await kv.write(StorageKeys.orders, '[]');
+    },
+  ]).migrate(fromVersion: currentVersion);
   if (currentVersion < kSchemaVersion) {
     await kv.write(StorageKeys.schemaVersion, '$kSchemaVersion');
   }
@@ -96,11 +107,25 @@ final appBootstrapProvider = FutureProvider<BootstrapData>((ref) async {
   final wallet = await ref.watch(walletRepositoryProvider).load();
   final holdings = await ref.watch(holdingsRepositoryProvider).load();
   final orders = await ref.watch(orderRepositoryProvider).load();
+  final onboardingRaw = await kv.read(StorageKeys.onboardingDone);
+  final sellTpinRaw = await kv.read(StorageKeys.sellTpin);
+  final sellTpin = _readSellTpin(sellTpinRaw);
 
   return BootstrapData(
     watchlists: watchlists,
     wallet: wallet,
     holdings: holdings,
     orders: orders,
+    onboardingDone: onboardingRaw == '1',
+    sellTpin: sellTpin,
   );
 });
+
+String _readSellTpin(String? raw) {
+  if (raw != null &&
+      raw.length == 4 &&
+      RegExp(r'^\d{4}$').hasMatch(raw)) {
+    return raw;
+  }
+  return AppStrings.defaultTpin;
+}
