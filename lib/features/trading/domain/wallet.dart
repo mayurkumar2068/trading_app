@@ -1,6 +1,5 @@
 import 'package:trading_app/core/money.dart';
 
-/// Cash balance. Seeded at ₹10,00,000 on first run.
 class Wallet {
   const Wallet({required this.balance});
 

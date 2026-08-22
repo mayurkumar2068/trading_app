@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trading_app/app/theme.dart';
 
-/// Soft green circular icon badge used to anchor empty-state copy.
 class EmptyIcon extends StatelessWidget {
   const EmptyIcon({super.key, required this.icon});
 

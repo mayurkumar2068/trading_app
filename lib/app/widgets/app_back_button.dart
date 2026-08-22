@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/widgets/app_header_icon_button.dart';
 import 'package:trading_app/core/app_strings.dart';
 
-/// Groww-style back control — squircle, centred chevron, no extra margin.
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, this.onPressed});
 

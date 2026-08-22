@@ -6,7 +6,6 @@ import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/features/watchlist/application/watchlist_controller.dart';
 import 'package:trading_app/features/watchlist/presentation/widgets/stock_pick_row.dart';
 
-/// Create flow: name + search + all-stocks checkboxes (Explore-style).
 class CreateWatchlistSheet extends ConsumerStatefulWidget {
   const CreateWatchlistSheet({super.key});
 
@@ -118,9 +117,7 @@ class _CreateWatchlistSheetState extends ConsumerState<CreateWatchlistSheet> {
                               const SizedBox(height: AppSpacing.sm),
                               Text(
                                 AppStrings.watchlistNameHelper,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
+                                style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(color: scheme.onSurfaceVariant),
                               ),
                               const SizedBox(height: AppSpacing.lg),
@@ -144,8 +141,7 @@ class _CreateWatchlistSheetState extends ConsumerState<CreateWatchlistSheet> {
                                 textInputAction: TextInputAction.search,
                                 decoration: InputDecoration(
                                   hintText: AppStrings.searchStocks,
-                                  prefixIcon:
-                                      const Icon(Icons.search_rounded),
+                                  prefixIcon: const Icon(Icons.search_rounded),
                                   suffixIcon: _query.isEmpty
                                       ? null
                                       : IconButton(
@@ -163,15 +159,14 @@ class _CreateWatchlistSheetState extends ConsumerState<CreateWatchlistSheet> {
                                 children: [
                                   Text(
                                     AppStrings.allStocks,
-                                    style:
-                                        Theme.of(context).textTheme.titleSmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleSmall,
                                   ),
                                   const Spacer(),
                                   Text(
                                     AppStrings.stocksSelected(_selected.length),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
+                                    style: Theme.of(context).textTheme.bodySmall
                                         ?.copyWith(
                                           color: scheme.primary,
                                           fontWeight: FontWeight.w700,
@@ -208,8 +203,7 @@ class _CreateWatchlistSheetState extends ConsumerState<CreateWatchlistSheet> {
                                 const SizedBox(height: AppSpacing.sm),
                             itemBuilder: (context, index) {
                               final stock = stocks[index];
-                              final picked =
-                                  _selected.contains(stock.symbol);
+                              final picked = _selected.contains(stock.symbol);
                               return StockPickRow(
                                 key: ValueKey(stock.symbol),
                                 stock: stock,

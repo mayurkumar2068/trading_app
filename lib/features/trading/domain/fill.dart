@@ -1,8 +1,6 @@
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/features/trading/domain/order_side.dart';
 
-/// Result of a successfully executed order — what the confirmation
-/// screen renders.
 class Fill {
   const Fill({
     required this.id,

@@ -1,9 +1,6 @@
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/features/trading/domain/order_side.dart';
 
-/// An immutable record of a filled order. There are no pending/rejected
-/// states in this app — every order that reaches [OrderRepository] has
-/// already passed validation and executed.
 class Order {
   const Order({
     required this.id,

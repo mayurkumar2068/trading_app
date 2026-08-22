@@ -13,7 +13,7 @@ void main() {
     });
 
     test('multiplication by an int quantity is exact', () {
-      const price = Money(28505); // ₹285.05
+      const price = Money(28505);
       expect((price * 3).paise, 85515);
     });
 
@@ -33,9 +33,6 @@ void main() {
     test(
       '1000-op random fuzz never drifts from an independently-tracked total',
       () {
-        // Simulates 1000 buys/sells against a running total kept two ways:
-        // via Money arithmetic, and via plain int arithmetic. If Money ever
-        // introduced float drift, these would diverge.
         final random = Random(42);
         var moneyTotal = Money.zero;
         var intTotal = 0;

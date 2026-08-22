@@ -283,9 +283,6 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// A bottom sheet for naming a watchlist — used for both create and
-/// rename so the two share one polished, keyboard-aware form instead of
-/// a centred [AlertDialog] popping in.
 class _WatchlistNameSheet extends StatefulWidget {
   const _WatchlistNameSheet({
     required this.title,
@@ -298,8 +295,6 @@ class _WatchlistNameSheet extends StatefulWidget {
   final String submitLabel;
   final String? initialName;
 
-  /// Returns false to keep the sheet open with an inline error (used by
-  /// rename, which rejects a blank name at the controller too).
   final bool Function(String name) onSubmit;
 
   static Future<void> show(
@@ -387,10 +382,7 @@ class _WatchlistNameSheetState extends State<_WatchlistNameSheet> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              Text(
-                widget.title,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 AppStrings.watchlistNameHelper,
@@ -415,10 +407,7 @@ class _WatchlistNameSheetState extends State<_WatchlistNameSheet> {
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: AppSpacing.xxl),
-              FilledButton(
-                onPressed: _submit,
-                child: Text(widget.submitLabel),
-              ),
+              FilledButton(onPressed: _submit, child: Text(widget.submitLabel)),
             ],
           ),
         ),

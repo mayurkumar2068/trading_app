@@ -1,5 +1,3 @@
-/// A named, ordered set of symbols. Duplicate names are allowed — each
-/// watchlist is identified by [id], not by [name].
 class Watchlist {
   const Watchlist({
     required this.id,

@@ -1,9 +1,5 @@
 import 'package:trading_app/core/money.dart';
 
-/// Aggregate header figures. Always derived from the *same* frame
-/// snapshot the rows render, so "summary equals sum of rows" holds by
-/// construction, every frame — never computed from a separately-read
-/// price source.
 class PortfolioSummary {
   const PortfolioSummary({
     required this.totalInvested,

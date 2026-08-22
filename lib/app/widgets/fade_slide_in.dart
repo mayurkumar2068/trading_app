@@ -1,15 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trading_app/app/motion.dart';
 
-/// A one-shot fade + slide-up entrance, played once when the widget is
-/// first mounted. Wrap list rows with an index-scaled [delay] to get a
-/// staggered "cascade" entrance instead of a flat list appearing all at
-/// once.
-///
-/// Deliberately plays only on mount, not on every rebuild: a row's
-/// chrome doesn't rebuild on a price tick (only the price cell inside it
-/// does, via its own provider subscription), so this never replays
-/// while data is live-updating — only when the row is genuinely new.
 class FadeSlideIn extends StatefulWidget {
   const FadeSlideIn({
     super.key,

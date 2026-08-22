@@ -3,14 +3,6 @@ import 'package:trading_app/app/motion.dart';
 import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
-/// Wraps [child] with a brief background-colour flash whenever [tickId]
-/// changes: a green tint for [Direction.up], red for [Direction.down],
-/// nothing for [Direction.flat].
-///
-/// Colour-only (no scale pulse) so a live tape stays smooth — scale
-/// transforms on every tick were a common jank source under higher rates.
-/// Retriggered on every `tickId` change and **restarted rather than
-/// queued** if a new tick lands mid-flash.
 class FlashBox extends StatefulWidget {
   const FlashBox({
     super.key,

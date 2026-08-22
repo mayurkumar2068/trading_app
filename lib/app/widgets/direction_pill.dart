@@ -3,17 +3,6 @@ import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/core/money.dart';
 
-/// A soft-background pill showing ▲/▼ + the signed change. Direction is
-/// never conveyed by hue alone — the glyph and sign carry the meaning
-/// too, so the pill reads correctly for colourblind users.
-///
-/// Deliberately derives its arrow/colour from the *sign of [change]*,
-/// not from the market feed's per-tick `Direction` — those are different
-/// signals. A stock can be up on the day (change > 0) while its very
-/// last tick happened to dip (last-tick direction == down); showing a
-/// down arrow next to a positive change would read as a bug. The
-/// per-tick direction still drives [FlashBox]'s transient flash colour —
-/// it's just not what this persistent summary shows.
 class DirectionPill extends StatelessWidget {
   const DirectionPill({
     super.key,

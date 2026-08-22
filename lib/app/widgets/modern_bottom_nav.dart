@@ -13,8 +13,6 @@ class ModernTabItem {
   final IconData activeIcon;
 }
 
-/// Floating pill tab bar — Groww-style: white capsule, green selected
-/// icon chip, soft shadow, no Material indicator strip.
 class ModernBottomNav extends StatelessWidget {
   const ModernBottomNav({
     super.key,

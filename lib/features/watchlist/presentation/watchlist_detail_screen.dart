@@ -52,8 +52,7 @@ class WatchlistDetailScreen extends ConsumerWidget {
           AppHeaderIconButton(
             icon: Icons.search_rounded,
             tooltip: AppStrings.searchStocks,
-            onPressed: () =>
-                SymbolPickerSheet.show(context, watchlistId: w.id),
+            onPressed: () => SymbolPickerSheet.show(context, watchlistId: w.id),
           ),
         ],
       ),
@@ -102,7 +101,11 @@ class WatchlistDetailScreen extends ConsumerWidget {
                 );
               },
             ),
-            const Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg),
+            const Divider(
+              height: 1,
+              indent: AppSpacing.lg,
+              endIndent: AppSpacing.lg,
+            ),
           ],
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -125,8 +128,7 @@ class WatchlistDetailScreen extends ConsumerWidget {
                 AppSpacing.xxxl,
               ),
               itemCount: kSeedStocks.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppSpacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final stock = kSeedStocks[index];
                 final isAdded = w.symbols.contains(stock.symbol);
@@ -145,7 +147,6 @@ class WatchlistDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Keyed by symbol — [PriceCell] resolves its own quote; reorder-safe.
 class _WatchlistRow extends ConsumerWidget {
   const _WatchlistRow({
     required this.index,

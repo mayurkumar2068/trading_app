@@ -6,13 +6,15 @@ import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/features/trading/application/tpin_controller.dart';
 import 'package:trading_app/features/trading/presentation/tpin_digit_input.dart';
 
-/// Groww-style sell gate — validates against the user’s stored TPIN.
 class TpinSheet extends ConsumerStatefulWidget {
   const TpinSheet({super.key, required this.sideLabel});
 
   final String sideLabel;
 
-  static Future<bool> confirm(BuildContext context, {required String sideLabel}) async {
+  static Future<bool> confirm(
+    BuildContext context, {
+    required String sideLabel,
+  }) async {
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,

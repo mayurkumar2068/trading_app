@@ -18,9 +18,6 @@ import 'package:trading_app/features/trading/domain/order_validator.dart';
 import 'package:trading_app/features/trading/application/tpin_controller.dart';
 import 'package:trading_app/features/trading/presentation/tpin_sheet.dart';
 
-/// `/ticket/:symbol?side=buy` — deep-linkable, pre-fillable from a
-/// watchlist row (side defaults to buy) or a holdings row (side=sell).
-/// Sell path is gated by a Groww-style TPIN sheet (demo PIN 2468).
 class TicketScreen extends ConsumerStatefulWidget {
   const TicketScreen({
     super.key,
@@ -206,9 +203,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                   ActionChip(
                     label: const Text(AppStrings.max),
                     onPressed: () {
-                      setState(
-                        () => _qtyController.text = '${holding!.qty}',
-                      );
+                      setState(() => _qtyController.text = '${holding!.qty}');
                     },
                   ),
               ],

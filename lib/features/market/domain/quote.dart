@@ -2,12 +2,6 @@ import 'package:trading_app/core/money.dart';
 
 enum Direction { up, down, flat }
 
-/// A single symbol's current market state.
-///
-/// Value equality is deliberate: it is what makes
-/// `ref.watch(provider.select(...))` short-circuit — a row whose symbol
-/// didn't tick this frame does not rebuild, because its [Quote] compares
-/// equal to the previous one.
 class Quote {
   const Quote({
     required this.symbol,
@@ -28,9 +22,6 @@ class Quote {
   final double changePct;
   final Direction direction;
 
-  /// Monotonically increasing per-symbol tick counter. [FlashBox] retriggers
-  /// its animation when this changes, which is how "flash on update" is
-  /// distinguished from "rebuilt for an unrelated reason".
   final int tickId;
 
   Quote copyWith({

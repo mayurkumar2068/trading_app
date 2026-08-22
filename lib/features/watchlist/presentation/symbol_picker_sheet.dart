@@ -5,7 +5,6 @@ import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/features/watchlist/application/watchlist_controller.dart';
 import 'package:trading_app/features/watchlist/presentation/widgets/stock_pick_row.dart';
 
-/// Searchable bottom sheet — same all-stocks list as Explore with checkboxes.
 class SymbolPickerSheet extends ConsumerStatefulWidget {
   const SymbolPickerSheet({super.key, required this.watchlistId});
 
@@ -49,7 +48,8 @@ class _SymbolPickerSheetState extends ConsumerState<SymbolPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final watchlists = ref.watch(watchlistControllerProvider);
-    final added = watchlists
+    final added =
+        watchlists
             .where((w) => w.id == widget.watchlistId)
             .map((w) => w.symbols)
             .firstOrNull ??

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Design tokens — spacing and radius live in one place so every screen
-/// pulls from the same 8pt-ish scale instead of inventing numbers.
 class AppSpacing {
   AppSpacing._();
   static const xs = 4.0;
@@ -23,12 +21,9 @@ class AppRadius {
   static const pill = 999.0;
 }
 
-/// Groww-inspired tokens: bright spring green primary, pure white
-/// surfaces, charcoal copy. Gain/loss stay colourblind-safe via ▲/▼.
 class AppColors {
   AppColors._();
 
-  /// Groww-like primary (~#00D09C).
   static const brand = Color(0xFF00D09C);
   static const brandDark = Color(0xFF00E0A8);
   static const brandDeep = Color(0xFF00B386);
@@ -259,7 +254,9 @@ class AppTheme {
         backgroundColor: cardColor,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
         showDragHandle: false,
       ),

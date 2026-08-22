@@ -8,9 +8,6 @@ void main() {
       final feedA = MarketFeed(seed: 7);
       final feedB = MarketFeed(seed: 7);
 
-      // Drive both feeds through the same number of scheduler fires
-      // without a running Timer (call the private tick path indirectly
-      // via catchUp, which runs one synchronous fire).
       feedA.catchUp(const Duration(seconds: 1));
       feedA.pause();
       feedB.catchUp(const Duration(seconds: 1));
@@ -49,7 +46,7 @@ void main() {
       'price never drops below the hard floor or outside the open-price band',
       () {
         final feed = MarketFeed(seed: 99, ticksPerSecondPerStock: 50);
-        // A long catch-up forces many ticks per symbol synchronously.
+
         feed.catchUp(const Duration(seconds: 30));
         feed.pause();
 

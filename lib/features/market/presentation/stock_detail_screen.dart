@@ -13,8 +13,6 @@ import 'package:trading_app/features/market/application/market_providers.dart';
 import 'package:trading_app/features/market/domain/technicals.dart';
 import 'package:trading_app/features/market/presentation/widgets/live_candle_chart.dart';
 
-/// Groww-style stock page: live LTP, candle/line chart, pivots S/R,
-/// RSI bias, buy & sell CTAs.
 class StockDetailScreen extends ConsumerStatefulWidget {
   const StockDetailScreen({super.key, required this.symbol});
 
@@ -45,10 +43,7 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
               (tech.sessionHigh.paise - tech.sessionLow.paise);
 
     return Scaffold(
-      appBar: AppPageAppBar(
-        title: stock.symbol,
-        subtitle: stock.name,
-      ),
+      appBar: AppPageAppBar(title: stock.symbol, subtitle: stock.name),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -88,7 +83,10 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
           const SizedBox(height: AppSpacing.xl),
           Row(
             children: [
-              Text(AppStrings.chartMode, style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                AppStrings.chartMode,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               const Spacer(),
               SegmentedButton<ChartStyle>(
                 segments: const [
@@ -132,9 +130,9 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             AppStrings.chartFootnote,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.xxl),
           Text(
@@ -197,9 +195,9 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             AppStrings.technicalOverviewBody,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.md),
           Card(
@@ -243,14 +241,21 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.xxl),
-          Text(AppStrings.performance, style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            AppStrings.performance,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: AppSpacing.md),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 children: [
-                  _kv(context, AppStrings.open, AppFormatters.money(quote.open)),
+                  _kv(
+                    context,
+                    AppStrings.open,
+                    AppFormatters.money(quote.open),
+                  ),
                   _kv(
                     context,
                     AppStrings.sessionHigh,
@@ -352,7 +357,10 @@ class _RsiRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppStrings.rsi14, style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                AppStrings.rsi14,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               Text(
                 bias,
                 style: TextStyle(

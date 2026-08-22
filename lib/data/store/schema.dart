@@ -1,6 +1,3 @@
-/// Storage keys and schema version. All money persists as `int` paise —
-/// never serialize money as a JSON number that round-trips through
-/// `double`.
 class StorageKeys {
   StorageKeys._();
 
@@ -13,10 +10,6 @@ class StorageKeys {
   static const sellTpin = 'sell_tpin';
 }
 
-/// Runs schema migrations in order, starting from whatever version is
-/// currently on disk (0 if the key is absent, i.e. a fresh install).
-///
-/// `_steps[i]` migrates from schema version `i` to `i + 1`.
 typedef MigrationStep = Future<void> Function();
 
 class SchemaMigrator {

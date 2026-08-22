@@ -12,7 +12,6 @@ import 'package:trading_app/core/money.dart';
 import 'package:trading_app/features/trading/domain/fill.dart';
 import 'package:trading_app/features/trading/domain/order_side.dart';
 
-/// Post-trade receipt — order ref, fill breakdown, animated balance.
 class ConfirmationScreen extends StatefulWidget {
   const ConfirmationScreen({super.key, required this.fill});
 
@@ -101,19 +100,16 @@ class _ConfirmationScreenState extends State<ConfirmationScreen>
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.bolt_rounded,
-                        size: 20,
-                        color: scheme.primary,
-                      ),
+                      Icon(Icons.bolt_rounded, size: 20, color: scheme.primary),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           AppStrings.marketOrderInstant,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.brandDeep,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: AppColors.brandDeep,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                     ],
@@ -143,9 +139,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen>
                   Expanded(
                     child: FilledButton(
                       onPressed: () => context.go('/holdings'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: accent,
-                      ),
+                      style: FilledButton.styleFrom(backgroundColor: accent),
                       child: const Text(AppStrings.viewHoldings),
                     ),
                   ),
@@ -175,10 +169,7 @@ class _SuccessHeader extends StatelessWidget {
     return Column(
       children: [
         ScaleTransition(
-          scale: CurvedAnimation(
-            parent: controller,
-            curve: Curves.elasticOut,
-          ),
+          scale: CurvedAnimation(parent: controller, curve: Curves.elasticOut),
           child: Container(
             width: 96,
             height: 96,
@@ -312,9 +303,9 @@ class _ReceiptCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Text(
               AppFormatters.dateTime(fill.filledAt),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -509,8 +500,8 @@ class _DashedDivider extends StatelessWidget {
         builder: (context, constraints) {
           const dashWidth = 6.0;
           const dashSpace = 4.0;
-          final dashCount =
-              (constraints.maxWidth / (dashWidth + dashSpace)).floor();
+          final dashCount = (constraints.maxWidth / (dashWidth + dashSpace))
+              .floor();
           return Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(dashCount, (_) {

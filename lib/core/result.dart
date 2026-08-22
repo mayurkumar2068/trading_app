@@ -1,10 +1,5 @@
 import 'failures.dart';
 
-/// A minimal Result type — success xor failure, never both.
-///
-/// Deliberately hand-rolled instead of pulling in a package: this app
-/// needs exactly two constructors and a few combinators, and a dependency
-/// for that would be ceremony (see the "no code generation" decision).
 sealed class Result<T, F extends AppFailure> {
   const Result();
 

@@ -15,8 +15,6 @@ import 'package:trading_app/features/trading/domain/wallet.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 
-/// Overridden in `main()` with the real instance obtained via
-/// `SharedPreferences.getInstance()`.
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError(
     'sharedPreferencesProvider must be overridden at app startup',
@@ -27,8 +25,6 @@ final keyValueStoreProvider = Provider<KeyValueStore>((ref) {
   return PrefsStore(ref.watch(sharedPreferencesProvider));
 });
 
-/// One writer shared by every repository so `flushAll()` on
-/// `AppLifecycleState.paused` flushes all pending writes together.
 final debouncedWriterProvider = Provider<DebouncedWriter>((ref) {
   final writer = DebouncedWriter(ref.watch(keyValueStoreProvider));
   ref.onDispose(writer.dispose);
@@ -63,9 +59,6 @@ final orderRepositoryProvider = Provider<OrderRepository>((ref) {
   );
 });
 
-/// Everything read from disk once at startup, gating a splash screen.
-/// Downstream feature controllers read from this rather than loading
-/// lazily per screen.
 class BootstrapData {
   const BootstrapData({
     required this.watchlists,
@@ -89,10 +82,9 @@ final appBootstrapProvider = FutureProvider<BootstrapData>((ref) async {
 
   final schemaRaw = await kv.read(StorageKeys.schemaVersion);
   final currentVersion = schemaRaw != null ? (int.tryParse(schemaRaw) ?? 0) : 0;
-  // v1 → v2: assignment symbol set replaced placeholders — wipe lists that
-  // may still reference RELIA / TCSOF / etc.
+
   await SchemaMigrator([
-    () async {}, // 0 → 1 (noop placeholder for the original schema)
+    () async {},
     () async {
       await kv.write(StorageKeys.watchlists, '[]');
       await kv.write(StorageKeys.holdings, '[]');
@@ -122,9 +114,7 @@ final appBootstrapProvider = FutureProvider<BootstrapData>((ref) async {
 });
 
 String _readSellTpin(String? raw) {
-  if (raw != null &&
-      raw.length == 4 &&
-      RegExp(r'^\d{4}$').hasMatch(raw)) {
+  if (raw != null && raw.length == 4 && RegExp(r'^\d{4}$').hasMatch(raw)) {
     return raw;
   }
   return AppStrings.defaultTpin;

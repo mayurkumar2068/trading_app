@@ -23,7 +23,6 @@ class HoldingsController extends Notifier<List<Holding>> {
     ref.read(holdingsRepositoryProvider).save(next);
   }
 
-  /// `qty += q; totalCost += q * fillPrice` — exact.
   void applyBuy(String symbol, int qty, Money fillPrice) {
     final existing = holdingFor(symbol);
     final addedCost = fillPrice * qty;
@@ -43,8 +42,6 @@ class HoldingsController extends Notifier<List<Holding>> {
     ]);
   }
 
-  /// Proportional average-cost sell. Returns realised P&L for this leg.
-  /// Assumes the caller already validated `qty <= existing.qty`.
   Money applySell(String symbol, int qty, Money fillPrice) {
     final existing = holdingFor(symbol);
     if (existing == null) return Money.zero;
@@ -54,9 +51,6 @@ class HoldingsController extends Notifier<List<Holding>> {
     final realisedPnl = (fillPrice * qty) - costRemoved;
 
     if (remainingQty == 0) {
-      // Remove the holding entirely rather than leaving qty: 0 with a
-      // 1-paise cost residue from integer division — that ghost row is
-      // the classic bug this sidesteps.
       _commit(state.where((h) => h.symbol != symbol).toList());
     } else {
       _commit([

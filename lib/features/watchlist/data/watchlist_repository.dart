@@ -9,8 +9,6 @@ import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 abstract class WatchlistRepository {
   Future<List<Watchlist>> load();
 
-  /// Persists [watchlists]. Debounced — safe to call on every keystroke
-  /// or drag-reorder frame.
   void save(List<Watchlist> watchlists);
 }
 
@@ -30,8 +28,6 @@ class PrefsWatchlistRepository implements WatchlistRepository {
           .map((e) => Watchlist.fromJson(e as Map<String, dynamic>))
           .toList();
     } catch (e, st) {
-      // Corrupt/unparseable JSON must not brick the app: log and fall
-      // back to an empty list rather than crash on startup.
       debugPrint('WatchlistRepository: failed to parse watchlists ($e)\n$st');
       return [];
     }

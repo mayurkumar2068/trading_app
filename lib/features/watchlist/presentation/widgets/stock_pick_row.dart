@@ -7,8 +7,6 @@ import 'package:trading_app/features/market/application/market_providers.dart';
 import 'package:trading_app/features/market/presentation/widgets/live_candle_chart.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
 
-/// Explore-style stock row with a checkbox — shared by watchlist detail
-/// and the searchable picker sheet.
 class StockPickRow extends ConsumerWidget {
   const StockPickRow({
     super.key,
@@ -38,7 +36,9 @@ class StockPickRow extends ConsumerWidget {
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: isSelected
-                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.45)
+                  ? Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.45)
                   : context.borderColor,
             ),
           ),
@@ -48,10 +48,7 @@ class StockPickRow extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              Checkbox(
-                value: isSelected,
-                onChanged: (_) => onToggle(),
-              ),
+              Checkbox(value: isSelected, onChanged: (_) => onToggle()),
               SymbolAvatar(symbol: stock.symbol, size: 40),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -97,7 +94,6 @@ class StockPickRow extends ConsumerWidget {
   }
 }
 
-/// Filters [kSeedStocks] by symbol or company name (case-insensitive).
 List<SeedStock> filterSeedStocks(String query) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return kSeedStocks;

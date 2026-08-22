@@ -9,7 +9,6 @@ import 'package:trading_app/data/store/schema.dart';
 import 'package:trading_app/features/trading/application/tpin_controller.dart';
 import 'package:trading_app/features/trading/presentation/tpin_digit_input.dart';
 
-/// Premium three-page intro with gradient scenes and optional TPIN setup.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -66,7 +65,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
     }
 
-    await ref.read(keyValueStoreProvider).write(StorageKeys.onboardingDone, '1');
+    await ref
+        .read(keyValueStoreProvider)
+        .write(StorageKeys.onboardingDone, '1');
     ref.read(onboardingDoneProvider.notifier).state = true;
     if (mounted) context.go('/home');
   }
@@ -183,7 +184,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               padding: const EdgeInsets.all(AppSpacing.xxxl),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.88),
-                                borderRadius: BorderRadius.circular(AppRadius.xl),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.xl,
+                                ),
                                 boxShadow: [
                                   BoxShadow(
                                     color: p.accent.withValues(alpha: 0.18),
@@ -202,7 +205,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.7),
-                                borderRadius: BorderRadius.circular(AppRadius.pill),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.pill,
+                                ),
                               ),
                               child: Text(
                                 '${p.step} · ${p.tag}',
@@ -218,21 +223,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             Text(
                               p.title,
                               textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.ink,
-                                height: 1.15,
-                                letterSpacing: -0.6,
-                              ),
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                    height: 1.15,
+                                    letterSpacing: -0.6,
+                                  ),
                             ),
                             const SizedBox(height: AppSpacing.lg),
                             Text(
                               p.body,
                               textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                color: AppColors.inkMuted,
-                                height: 1.55,
-                              ),
+                              style: Theme.of(context).textTheme.bodyLarge
+                                  ?.copyWith(
+                                    color: AppColors.inkMuted,
+                                    height: 1.55,
+                                  ),
                             ),
                             const Spacer(flex: 3),
                           ],
@@ -274,7 +281,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleSmall
-                                          ?.copyWith(fontWeight: FontWeight.w700),
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ),
                                   Icon(
@@ -290,9 +299,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   AppStrings.tpinOnboardingHint(
                                     TpinController.defaultPin,
                                   ),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
+                                  style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(color: AppColors.inkMuted),
                                 ),
                                 const SizedBox(height: AppSpacing.lg),

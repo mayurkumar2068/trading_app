@@ -4,9 +4,6 @@ import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/features/portfolio/application/sort_providers.dart';
 
-/// Total invested, current value, total P&L — all derived from the same
-/// snapshot the rows render, so this provably equals the sum of visible
-/// rows every frame.
 class SummaryHeader extends ConsumerWidget {
   const SummaryHeader({super.key});
 

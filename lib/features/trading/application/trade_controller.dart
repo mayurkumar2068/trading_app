@@ -16,10 +16,6 @@ final tradeControllerProvider = Provider<TradeController>(
   (ref) => TradeController(ref),
 );
 
-/// The atomic execute path. Prices are moving while the ticket is open,
-/// so submission must not read the price twice — one read of
-/// `feed.latest` feeds both validation and the fill, so there is no
-/// "validated at ₹100, filled at ₹102, balance went negative" race.
 class TradeController {
   TradeController(this._ref);
 
@@ -36,8 +32,7 @@ class TradeController {
     if (quote == null) {
       return const Result.failure(NotFoundFailure(AppStrings.unknownSymbol));
     }
-    final ltp =
-        quote.ltp; // ONE authoritative read — not the throttled UI snapshot
+    final ltp = quote.ltp;
 
     final wallet = _ref.read(walletControllerProvider);
     final holdings = _ref.read(holdingsControllerProvider.notifier);
@@ -68,7 +63,9 @@ class TradeController {
 
     final orderId = newId();
     final filledAt = DateTime.now();
-    _ref.read(ordersControllerProvider.notifier).append(
+    _ref
+        .read(ordersControllerProvider.notifier)
+        .append(
           Order(
             id: orderId,
             symbol: symbol,

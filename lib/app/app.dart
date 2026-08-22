@@ -7,7 +7,6 @@ import 'package:trading_app/app/router.dart';
 import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/features/market/application/market_providers.dart';
 
-/// Holds the splash until bootstrap finishes *and* the brand beat plays.
 final splashReadyProvider = FutureProvider<BootstrapData>((ref) async {
   final bootstrapFuture = ref.watch(appBootstrapProvider.future);
   final results = await Future.wait<Object?>([
@@ -31,8 +30,6 @@ class TradingApp extends ConsumerWidget {
   }
 }
 
-/// Groww-like splash: clean white (or dark ink) field, green mark, light
-/// progress — easy to read on camera without a heavy full-bleed gradient.
 class _SplashApp extends StatefulWidget {
   const _SplashApp({this.error});
 
@@ -49,10 +46,8 @@ class _SplashAppState extends State<_SplashApp>
   @override
   void initState() {
     super.initState();
-    _enter = AnimationController(
-      vsync: this,
-      duration: AppMotion.splashEnter,
-    )..forward();
+    _enter = AnimationController(vsync: this, duration: AppMotion.splashEnter)
+      ..forward();
   }
 
   @override

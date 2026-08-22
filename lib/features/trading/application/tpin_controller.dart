@@ -3,7 +3,6 @@ import 'package:trading_app/app/bootstrap.dart';
 import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/data/store/schema.dart';
 
-/// User-configurable 4-digit sell TPIN. Defaults to [defaultPin] until set.
 class TpinController extends Notifier<String> {
   static const defaultPin = AppStrings.defaultTpin;
 

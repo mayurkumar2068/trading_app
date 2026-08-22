@@ -3,17 +3,6 @@ import 'package:trading_app/app/motion.dart';
 import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/core/money.dart';
 
-/// A currency label that counts smoothly between values instead of
-/// snapping, whenever [value] changes between builds.
-///
-/// Deliberately **not** used anywhere driven by live market ticks — a
-/// value that updates multiple times a second animating its digits on
-/// every tick reads as jittery, not premium (real trading apps swap the
-/// number instantly and let a colour flash carry the "it moved" signal
-/// instead). This is for values that change rarely and meaningfully —
-/// a one-time reveal of the new balance right after an order fills, by
-/// building this widget once at the old value and updating it to the
-/// new one a frame later, is the one place in this app that earns it.
 class AnimatedMoneyText extends StatefulWidget {
   const AnimatedMoneyText({
     super.key,

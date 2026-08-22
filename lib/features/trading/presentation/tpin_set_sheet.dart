@@ -7,7 +7,6 @@ import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/features/trading/application/tpin_controller.dart';
 import 'package:trading_app/features/trading/presentation/tpin_digit_input.dart';
 
-/// Lets the user set or change their 4-digit sell TPIN.
 class TpinSetSheet extends ConsumerStatefulWidget {
   const TpinSetSheet({super.key});
 

@@ -17,9 +17,6 @@ Quote _quote(String symbol, int paise, int tickId) => Quote(
   tickId: tickId,
 );
 
-/// A test double for [MarketSnapshotNotifier] that lets the test push
-/// snapshots directly, bypassing the real random-walk feed so the
-/// scenario ("only symbol A ticked") is exact rather than probabilistic.
 class _TestSnapshotNotifier extends MarketSnapshotNotifier {
   @override
   MarketSnapshot build() {
@@ -81,17 +78,12 @@ void main() {
       expect(countA.count, 1);
       expect(countB.count, 1);
 
-      // Push a snapshot where only A's quote changed (new tickId/price);
-      // B's Quote is value-equal to the previous one.
       final notifier =
           container.read(marketSnapshotProvider.notifier)
               as _TestSnapshotNotifier;
       notifier.push(
         MarketSnapshot(
-          quotes: {
-            'A': _quote('A', 10100, 1),
-            'B': _quote('B', 20000, 0), // unchanged
-          },
+          quotes: {'A': _quote('A', 10100, 1), 'B': _quote('B', 20000, 0)},
           frameId: 1,
         ),
       );

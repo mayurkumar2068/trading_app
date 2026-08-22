@@ -1,6 +1,5 @@
 import 'money.dart';
 
-/// Static seed data — the 10 stocks required by the assignment brief.
 class SeedStock {
   const SeedStock(this.symbol, this.name, this.openPaise);
 
@@ -37,8 +36,6 @@ const List<String> kSymbols = [
   'AXISBANK',
 ];
 
-/// Tick engine tuning. Per-tick drift and volatility chosen so moves look
-/// like a real tape rather than noise (0.02%-0.15% typical per tick).
 const double kTickDriftMu = 0.0005;
 const double kTickVolatilitySigma = 0.0012;
 
@@ -52,7 +49,6 @@ const List<double> kTickRatePresets = [1, 5, 10];
 
 const Money kSeedWalletBalance = Money(1000000 * 100);
 
-/// Bumped when the assignment symbol set replaced the placeholder tickers.
 const int kSchemaVersion = 2;
 
 final Map<String, SeedStock> kSeedStocksBySymbol = {

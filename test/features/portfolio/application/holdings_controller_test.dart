@@ -44,29 +44,25 @@ void main() {
     () {
       final controller = container.read(holdingsControllerProvider.notifier);
 
-      // Buy 10 @ ₹100.00
       controller.applyBuy('RELIANCE', 10, const Money(10000));
       var holding = controller.holdingFor('RELIANCE')!;
       expect(holding.qty, 10);
       expect(holding.totalCost, const Money(100000));
       expect(holding.avgCost, const Money(10000));
 
-      // Buy 5 @ ₹106.00 -> total cost 100000 + 53000 = 153000 over 15 shares
       controller.applyBuy('RELIANCE', 5, const Money(10600));
       holding = controller.holdingFor('RELIANCE')!;
       expect(holding.qty, 15);
       expect(holding.totalCost, const Money(153000));
-      expect(holding.avgCost, const Money(153000 ~/ 15)); // 10200
+      expect(holding.avgCost, const Money(153000 ~/ 15));
 
-      // Sell 6 @ ₹120.00 (proportional average-cost)
       final realised = controller.applySell('RELIANCE', 6, const Money(12000));
       holding = controller.holdingFor('RELIANCE')!;
-      final expectedCostRemoved = Money((153000 * 6) ~/ 15); // 61200
+      final expectedCostRemoved = Money((153000 * 6) ~/ 15);
       expect(holding.qty, 9);
       expect(holding.totalCost, const Money(153000) - expectedCostRemoved);
       expect(realised, const Money(12000 * 6) - expectedCostRemoved);
 
-      // Full exit: sell the remaining 9 shares.
       controller.applySell('RELIANCE', 9, const Money(11000));
       expect(controller.holdingFor('RELIANCE'), isNull);
     },
@@ -77,8 +73,7 @@ void main() {
     () {
       final controller = container.read(holdingsControllerProvider.notifier);
 
-      // Cost that does not divide evenly by qty, to exercise the residue.
-      controller.applyBuy('ITC', 3, const Money(10001)); // totalCost = 30003
+      controller.applyBuy('ITC', 3, const Money(10001));
       controller.applySell('ITC', 3, const Money(10500));
 
       expect(controller.holdingFor('ITC'), isNull);

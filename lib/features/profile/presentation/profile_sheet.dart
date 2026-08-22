@@ -12,9 +12,6 @@ import 'package:trading_app/features/trading/application/tpin_controller.dart';
 import 'package:trading_app/features/trading/presentation/tpin_set_sheet.dart';
 import 'package:trading_app/features/trading/domain/order_side.dart';
 
-/// Groww-style half-screen account sheet. Uses [Material] (not a bare
-/// DecoratedBox) so ListTile/InkWell ink is never painted under a coloured
-/// decoration — that combo asserts in debug.
 class ProfileSheet extends ConsumerWidget {
   const ProfileSheet({super.key});
 
@@ -180,10 +177,9 @@ class ProfileSheet extends ConsumerWidget {
                     _OptionTile(
                       icon: Icons.lock_outline_rounded,
                       title: AppStrings.profileSetTpin,
-                      subtitle:
-                          AppStrings.profileTpinCurrent(
-                            maskedTpin(ref.watch(tpinControllerProvider)),
-                          ),
+                      subtitle: AppStrings.profileTpinCurrent(
+                        maskedTpin(ref.watch(tpinControllerProvider)),
+                      ),
                       onTap: () {
                         Navigator.pop(context);
                         TpinSetSheet.show(context);
@@ -199,9 +195,7 @@ class ProfileSheet extends ConsumerWidget {
                           context: context,
                           builder: (ctx) => AlertDialog(
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.lg,
-                              ),
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
                             ),
                             title: const Text(AppStrings.appName),
                             content: const Text(AppStrings.aboutBuildBody),
@@ -315,7 +309,6 @@ class ProfileAvatarButton extends StatelessWidget {
   }
 }
 
-/// Persisted order log — assignment Feature 3 requires history across restarts.
 class OrderHistorySheet extends ConsumerWidget {
   const OrderHistorySheet({super.key});
 

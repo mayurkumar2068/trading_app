@@ -1,12 +1,5 @@
 import 'package:trading_app/core/money.dart';
 
-/// A held position. Stores [totalCost], not average price — average
-/// price is *derived* for display only via [avgCost].
-///
-/// Averaging an average accumulates rounding error over many buys;
-/// summing cost never does. This is why buys/sells below always mutate
-/// `totalCost` directly rather than recomputing an average and
-/// multiplying back out.
 class Holding {
   const Holding({
     required this.symbol,
@@ -18,7 +11,6 @@ class Holding {
   final int qty;
   final Money totalCost;
 
-  /// Derived, display only. Never fed back into [totalCost] arithmetic.
   Money get avgCost => qty == 0 ? Money.zero : Money(totalCost.paise ~/ qty);
 
   Holding copyWith({int? qty, Money? totalCost}) {

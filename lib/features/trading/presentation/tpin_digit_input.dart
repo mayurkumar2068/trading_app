@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:trading_app/app/theme.dart';
 
-/// Shared 4-digit PIN entry — visible boxes, paste-friendly, used for
-/// sell confirmation and TPIN setup.
 class TpinDigitInput extends StatefulWidget {
   const TpinDigitInput({
     super.key,
@@ -130,10 +128,7 @@ class TpinDigitInputState extends State<TpinDigitInput> {
           Text(
             widget.errorText!,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: scheme.error,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(color: scheme.error, fontWeight: FontWeight.w600),
           ),
         ],
       ],

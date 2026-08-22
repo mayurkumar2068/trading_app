@@ -1,8 +1,6 @@
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/features/market/domain/candle.dart';
 
-/// Classic pivot levels + a lightweight RSI from candle closes — enough
-/// to mirror Groww's "Technical Overview" without a charting SDK.
 class TechnicalLevels {
   const TechnicalLevels({
     required this.pivot,
@@ -69,7 +67,6 @@ class TechnicalLevels {
     );
   }
 
-  /// Wilder-style RSI on closes, period 14 (or shorter if fewer bars).
   static double _rsi(List<CandleBar> candles) {
     if (candles.length < 3) return 50;
     final period = candles.length > 14 ? 14 : candles.length - 1;

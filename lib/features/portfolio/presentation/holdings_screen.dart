@@ -26,10 +26,7 @@ class HoldingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppRootAppBar(
         title: AppStrings.holdingsTitle,
-        actions: const [
-          _SortMenu(),
-          ProfileAvatarButton(),
-        ],
+        actions: const [_SortMenu(), ProfileAvatarButton()],
       ),
       body: symbols.isEmpty
           ? _EmptyHoldings(onBrowse: () => context.go('/home'))
@@ -94,7 +91,10 @@ class _SortMenu extends ConsumerWidget {
       onSelected: (key) =>
           ref.read(holdingSortKeyProvider.notifier).state = key,
       itemBuilder: (context) => const [
-        PopupMenuItem(value: HoldingSortKey.pnl, child: Text(AppStrings.sortByPnl)),
+        PopupMenuItem(
+          value: HoldingSortKey.pnl,
+          child: Text(AppStrings.sortByPnl),
+        ),
         PopupMenuItem(
           value: HoldingSortKey.symbol,
           child: Text(AppStrings.sortBySymbol),
@@ -112,9 +112,6 @@ class _SortMenu extends ConsumerWidget {
   }
 }
 
-/// Resolves its own [HoldingView] by symbol via `.select`, exactly like
-/// the market feature's price cells — a row's values update every frame
-/// without the list around it rebuilding.
 class _HoldingRow extends ConsumerWidget {
   const _HoldingRow({required this.symbol});
 

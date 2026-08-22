@@ -7,8 +7,6 @@ import 'package:trading_app/features/market/domain/technicals.dart';
 
 enum ChartStyle { candle, line }
 
-/// Groww-style realtime chart with optional pivot / support / resistance
-/// overlays drawn across the series (labelled on the right edge).
 class LiveCandleChart extends StatelessWidget {
   const LiveCandleChart({
     super.key,

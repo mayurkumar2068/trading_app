@@ -6,23 +6,9 @@ import 'package:trading_app/core/money.dart';
 import 'package:trading_app/features/market/domain/candle.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
-/// Candle bucket width for the realtime chart. Short enough to feel live
-/// in a demo; long enough that 40 bars fit a phone width.
 const int kCandleBucketMs = 2000;
 const int kMaxCandlesPerSymbol = 48;
 
-/// The tick engine. A plain Dart object, independent of the widget tree —
-/// it is exposed via a Riverpod provider but does not depend on one, so
-/// in-app navigation needs nothing special to keep it alive.
-///
-/// [latest] is the authoritative price map, mutated on *every* tick and
-/// never throttled — order execution reads from here. Rendering instead
-/// reads a throttled per-frame snapshot built by [TickCoalescer] from the
-/// [onTicks] callback this class fires.
-///
-/// Also maintains a rolling OHLC candle series per symbol so the stock
-/// detail screen can paint a Groww-style realtime chart without a
-/// separate network feed.
 class MarketFeed {
   MarketFeed({
     List<SeedStock> stocks = kSeedStocks,
@@ -59,7 +45,6 @@ class MarketFeed {
 
   Map<String, Quote> get latest => _latest;
 
-  /// Immutable snapshot of candle history for [symbol] (newest last).
   List<CandleBar> candlesFor(String symbol) =>
       List.unmodifiable(_candles[symbol] ?? const []);
 
@@ -84,7 +69,6 @@ class MarketFeed {
     start();
   }
 
-  /// Pre-fill ~40 synthetic bars so the chart isn't empty on cold start.
   void _seedHistory(List<SeedStock> stocks) {
     final now = DateTime.now().millisecondsSinceEpoch;
     for (final s in stocks) {
@@ -111,7 +95,7 @@ class MarketFeed {
         );
         price = close.toDouble();
       }
-      // Align LTP to last seeded close so chart and quote agree at t0.
+
       final last = list.last.closePaise;
       final change = Money(last) - s.open;
       _latest[s.symbol] = _latest[s.symbol]!.copyWith(

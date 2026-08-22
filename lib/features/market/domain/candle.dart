@@ -1,4 +1,3 @@
-/// One OHLC bar in paise. Built from ticks that fall in the same time bucket.
 class CandleBar {
   const CandleBar({
     required this.openPaise,

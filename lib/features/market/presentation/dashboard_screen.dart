@@ -18,8 +18,6 @@ import 'package:trading_app/features/portfolio/application/sort_providers.dart';
 import 'package:trading_app/features/profile/presentation/profile_sheet.dart';
 import 'package:trading_app/features/trading/application/wallet_controller.dart';
 
-/// Groww-style home: wallet strip, quick actions, movers, all stocks with
-/// mini charts + flashing price cells.
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 

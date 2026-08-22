@@ -9,9 +9,7 @@ import 'package:trading_app/data/store/schema.dart';
 
 void main() {
   testWidgets('app boots to the explore dashboard', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      StorageKeys.onboardingDone: '1',
-    });
+    SharedPreferences.setMockInitialValues({StorageKeys.onboardingDone: '1'});
     final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
@@ -21,7 +19,7 @@ void main() {
       ),
     );
     await tester.pump();
-    // Past splash min-visible, then past staggered FadeSlideIn delays.
+
     await tester.pump(const Duration(milliseconds: 1700));
     await tester.pump(const Duration(milliseconds: 800));
 

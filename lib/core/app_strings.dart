@@ -1,11 +1,8 @@
-/// Central user-facing copy. Grouped by feature for reuse and future i18n.
 abstract final class AppStrings {
-  // ── App ──────────────────────────────────────────────────────────────────
   static const appName = 'Trading App';
   static const appTagline = 'Invest with clarity';
   static String bootstrapFailed(Object error) => 'Failed to start: $error';
 
-  // ── Common actions ───────────────────────────────────────────────────────
   static const cancel = 'Cancel';
   static const done = 'Done';
   static const skip = 'Skip';
@@ -23,7 +20,6 @@ abstract final class AppStrings {
   static const buy = 'Buy';
   static const sell = 'Sell';
 
-  // ── Navigation ───────────────────────────────────────────────────────────
   static const tabExplore = 'Explore';
   static const tabWatchlists = 'Watchlists';
   static const tabHoldings = 'Holdings';
@@ -31,14 +27,12 @@ abstract final class AppStrings {
   static const livePrices = 'Live Prices';
   static const debugSettings = 'Debug Settings';
 
-  // ── Explore / dashboard ──────────────────────────────────────────────────
   static const availableToInvest = 'Available to invest';
   static String holdingsValue(String formatted) => 'Holdings $formatted';
   static const liveTape = 'Live tape';
   static const topMovers = 'Top movers';
   static const allStocks = 'All stocks';
 
-  // ── Watchlists ───────────────────────────────────────────────────────────
   static const watchlistsTitle = 'Watchlists';
   static const watchlistsSubtitle = 'Track the stocks you care about';
   static const noWatchlistsYet = 'No watchlists yet';
@@ -57,8 +51,7 @@ abstract final class AppStrings {
   static const watchlistNameHint = 'e.g. IT favourites';
   static const watchlistNotFound = 'Watchlist not found';
   static const watchlistEmpty = 'This watchlist is empty';
-  static const watchlistEmptyBody =
-      'Add stocks to start tracking their price.';
+  static const watchlistEmptyBody = 'Add stocks to start tracking their price.';
   static const addStocks = 'Add stocks';
   static const searchStocks = 'Search stocks';
   static const noSearchResults = 'No stocks match your search';
@@ -71,7 +64,6 @@ abstract final class AppStrings {
   static const chartAndLevels = 'Chart & levels';
   static const chart = 'Chart';
 
-  // ── Holdings ─────────────────────────────────────────────────────────────
   static const holdingsTitle = 'Holdings';
   static const noHoldingsYet = 'No holdings yet';
   static const noHoldingsBody = 'Buy a stock to see it appear here.';
@@ -84,7 +76,6 @@ abstract final class AppStrings {
       '$count holding${count == 1 ? '' : 's'}';
   static String sharesAvg(int qty, String avgCost) => '$qty sh · avg $avgCost';
 
-  // ── Stock detail ─────────────────────────────────────────────────────────
   static const chartMode = 'Chart';
   static const candle = 'Candle';
   static const line = 'Line';
@@ -107,7 +98,6 @@ abstract final class AppStrings {
   static const change = 'Change';
   static const rsi14 = 'RSI (14)';
 
-  // ── Trading ticket ───────────────────────────────────────────────────────
   static String orderTitle(String symbol) => symbol;
   static String orderSubtitle(String side) => '$side order';
   static const quantity = 'Quantity';
@@ -118,11 +108,9 @@ abstract final class AppStrings {
       'Sell requires your TPIN ($masked)';
   static String submitOrder(String side, String symbol) => '$side $symbol';
 
-  // ── Order receipt ────────────────────────────────────────────────────────
   static const orderReceipt = 'Order receipt';
   static String orderSuccessful(String side) => '$side order successful';
-  static const orderExecutedBody =
-      'Your order has been placed and executed.';
+  static const orderExecutedBody = 'Your order has been placed and executed.';
   static const orderId = 'Order ID';
   static const successful = 'Successful';
   static const fillPrice = 'Fill price';
@@ -135,9 +123,9 @@ abstract final class AppStrings {
       'Market order · Executed instantly at live price';
   static const viewHoldings = 'View holdings';
 
-  // ── TPIN ─────────────────────────────────────────────────────────────────
   static const defaultTpin = '2468';
-  static String enterTpinTo(String side) => 'Enter TPIN to ${side.toLowerCase()}';
+  static String enterTpinTo(String side) =>
+      'Enter TPIN to ${side.toLowerCase()}';
   static const tpinSellHint =
       'Authorise this sell order. Set or change TPIN from Profile.';
   static const tpinIncorrect = 'Incorrect TPIN';
@@ -145,8 +133,7 @@ abstract final class AppStrings {
   static String confirmSide(String side) => 'Confirm $side';
   static const setSellTpin = 'Set sell TPIN';
   static String tpinCurrent(String masked) => 'Current: $masked';
-  static const tpinRequiredForSell =
-      ' · Required for every sell order.';
+  static const tpinRequiredForSell = ' · Required for every sell order.';
   static const newTpin = 'New TPIN';
   static const confirmTpin = 'Confirm TPIN';
   static const saveTpin = 'Save TPIN';
@@ -161,7 +148,6 @@ abstract final class AppStrings {
   static const profileSetTpin = 'Set sell TPIN';
   static String profileTpinCurrent(String masked) => 'Current $masked';
 
-  // ── Profile ──────────────────────────────────────────────────────────────
   static const profile = 'Profile';
   static const orderHistory = 'Order history';
   static const orderHistorySubtitle = 'All filled buy/sell orders';
@@ -176,7 +162,6 @@ abstract final class AppStrings {
       'int paise, per-frame snapshots, and TPIN-gated sells.';
   static const noOrdersYet = 'No orders yet';
 
-  // ── Onboarding ───────────────────────────────────────────────────────────
   static const onboardingStep1Tag = 'Live prices';
   static const onboardingStep1Title = 'Markets that\nfeel alive';
   static const onboardingStep1Body =
@@ -193,7 +178,6 @@ abstract final class AppStrings {
       'Buy & sell with live validation, integer paise math, instant fills, '
       'and holdings that update as the tape moves.';
 
-  // ── Debug ────────────────────────────────────────────────────────────────
   static const tickRate = 'Tick rate';
   static String tickRateSummary(double perStock, double overall) =>
       '${perStock.toStringAsFixed(1)}/sec/stock · '
@@ -204,7 +188,6 @@ abstract final class AppStrings {
       'repaint, and frame pacing stays smooth because the coalescer caps '
       'repaints at one per frame regardless of tick rate.';
 
-  // ── Validation (domain errors shown in UI) ───────────────────────────────
   static const qtyMustBePositive = 'Enter a quantity greater than 0';
   static String qtyMaxDigits(int max) =>
       'Quantity can have at most $max digits';
@@ -217,7 +200,6 @@ abstract final class AppStrings {
   static const watchlistNameBlank = 'Name cannot be blank';
   static const unknownSymbol = 'Unknown symbol';
 
-  // ── Tooltips ─────────────────────────────────────────────────────────────
   static const tooltipBack = 'Back';
   static const tooltipProfile = 'Profile';
 }

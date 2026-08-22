@@ -6,10 +6,6 @@ import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/features/market/application/market_providers.dart';
 
-/// Hidden debug screen for driving the stress requirement: a slider that
-/// sets `ticksPerSecondPerStock` live, plus 1x/5x/10x presets (10x = 100
-/// ticks/sec overall — comfortably past the brief's stress bar). Being
-/// able to crank this live is the single best thing to show on camera.
 class DebugSettingsScreen extends ConsumerWidget {
   const DebugSettingsScreen({super.key});
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/app/widgets/app_back_button.dart';
 
-/// Premium sub-page header — padded row, optional subtitle, hairline rule.
 class AppPageAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AppPageAppBar({
     super.key,
@@ -41,7 +40,8 @@ class AppPageAppBar extends StatelessWidget implements PreferredSizeWidget {
             const SizedBox(width: AppSpacing.md),
           ],
           Expanded(
-            child: titleWidget ??
+            child:
+                titleWidget ??
                 _HeaderTitleBlock(title: title, subtitle: subtitle),
           ),
           if (actions != null && actions!.isNotEmpty) ...[
@@ -54,7 +54,6 @@ class AppPageAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Root tab header — Explore / Watchlists / Holdings with profile slot.
 class AppRootAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AppRootAppBar({
     super.key,
@@ -94,10 +93,7 @@ class AppRootAppBar extends StatelessWidget implements PreferredSizeWidget {
 }
 
 class _AppHeaderShell extends StatelessWidget {
-  const _AppHeaderShell({
-    required this.child,
-    required this.showDivider,
-  });
+  const _AppHeaderShell({required this.child, required this.showDivider});
 
   final Widget child;
   final bool showDivider;

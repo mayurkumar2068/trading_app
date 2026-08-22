@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trading_app/app/theme.dart';
 
-/// Squircle header control — shared by back, add, sort, and profile slots.
 class AppHeaderIconButton extends StatelessWidget {
   const AppHeaderIconButton({
     super.key,
@@ -23,12 +22,8 @@ class AppHeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final content = child ??
-        Icon(
-          icon,
-          size: iconSize,
-          color: scheme.onSurface,
-        );
+    final content =
+        child ?? Icon(icon, size: iconSize, color: scheme.onSurface);
 
     final button = Material(
       color: context.cardBg,

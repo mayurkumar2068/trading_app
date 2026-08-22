@@ -18,8 +18,6 @@ import 'package:trading_app/features/trading/presentation/ticket_screen.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_detail_screen.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlists_screen.dart';
 
-/// Session flag seeded from bootstrap; flipped when onboarding completes
-/// without recreating [GoRouter].
 final onboardingDoneProvider = StateProvider<bool>((ref) {
   return ref.watch(appBootstrapProvider).requireValue.onboardingDone;
 });
@@ -101,10 +99,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/prices',
-        pageBuilder: (context, state) => fadeSlideUpPage(
-          state: state,
-          child: const LivePricesScreen(),
-        ),
+        pageBuilder: (context, state) =>
+            fadeSlideUpPage(state: state, child: const LivePricesScreen()),
       ),
       GoRoute(
         path: '/ticket/:symbol',

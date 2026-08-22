@@ -2,10 +2,6 @@ import 'package:intl/intl.dart';
 
 import 'money.dart';
 
-/// en_IN currency, percentage and signed-change formatting.
-///
-/// Grouping is lakh-style (₹1,23,456.78), not western (₹123,456.78) —
-/// correct for the domain, and a detail that's easy to get wrong.
 class AppFormatters {
   AppFormatters._();
 
@@ -25,7 +21,6 @@ class AppFormatters {
 
   static String moneyWhole(Money m) => _currencyWhole.format(m.rupees);
 
-  /// Signed currency, e.g. "+₹120.50" / "-₹45.00".
   static String signedMoney(Money m) {
     final formatted = _currency.format(m.abs().rupees);
     if (m.isNegative) return '-$formatted';
@@ -45,7 +40,6 @@ class AppFormatters {
 
   static String dateTime(DateTime dt) => _dateTime.format(dt);
 
-  /// Short receipt id, e.g. `#A3F2B91C`.
   static String orderRef(String id) =>
       '#${id.replaceAll('-', '').substring(0, 8).toUpperCase()}';
 }

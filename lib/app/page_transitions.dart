@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/motion.dart';
 
-/// A fade + slide-up push transition, used for every top-level route
-/// (ticket, confirmation, watchlist detail, debug settings) so
-/// navigating into them feels like a deliberate motion rather than an
-/// instant cut.
 CustomTransitionPage<void> fadeSlideUpPage({
   required GoRouterState state,
   required Widget child,

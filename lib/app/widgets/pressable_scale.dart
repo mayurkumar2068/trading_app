@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trading_app/app/motion.dart';
 
-/// A tactile press-down scale, replacing (not layering on top of) an
-/// `InkWell` for rows where the scale itself should read as the tap
-/// feedback — the flatter, springier feel most native-feeling AI-era
-/// apps use instead of a Material ripple.
 class PressableScale extends StatefulWidget {
   const PressableScale({
     super.key,

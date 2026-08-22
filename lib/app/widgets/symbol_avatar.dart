@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trading_app/app/theme.dart';
 
-/// A small circular badge with a symbol's initials, tinted by a colour
-/// deterministically derived from the symbol so the same stock reads
-/// consistently everywhere it appears.
 class SymbolAvatar extends StatelessWidget {
   const SymbolAvatar({super.key, required this.symbol, this.size = 44});
 

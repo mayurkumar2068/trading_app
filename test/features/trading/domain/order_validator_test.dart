@@ -8,8 +8,8 @@ import 'package:trading_app/features/trading/domain/wallet.dart';
 
 void main() {
   const validator = OrderValidator();
-  const wallet = Wallet(balance: Money(1000000 * 100)); // ₹10,00,000
-  const ltp = Money(28505); // ₹285.05
+  const wallet = Wallet(balance: Money(1000000 * 100));
+  const ltp = Money(28505);
 
   group('OrderValidator', () {
     test('zero quantity is blocked', () {
@@ -40,7 +40,7 @@ void main() {
     test('quantity over the digit cap is blocked', () {
       final result = validator.validate(
         side: OrderSide.buy,
-        qty: 100000000, // 9 digits
+        qty: 100000000,
         ltp: ltp,
         wallet: wallet,
         holding: null,
@@ -52,7 +52,7 @@ void main() {
     test('buy exceeding balance is blocked with the correct message', () {
       final result = validator.validate(
         side: OrderSide.buy,
-        qty: 1000000, // qty * ltp vastly exceeds balance
+        qty: 1000000,
         ltp: ltp,
         wallet: wallet,
         holding: null,

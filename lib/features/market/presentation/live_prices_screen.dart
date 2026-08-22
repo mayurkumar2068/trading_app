@@ -12,9 +12,6 @@ import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
 import 'package:trading_app/features/profile/presentation/profile_sheet.dart';
 
-/// The stress-test screen: 10 rows, each subscribed to exactly one
-/// symbol's quote. At 10x tick rate this is 100 ticks/sec flowing
-/// through a single coalesced repaint per frame.
 class LivePricesScreen extends ConsumerWidget {
   const LivePricesScreen({super.key});
 
@@ -44,9 +41,6 @@ class LivePricesScreen extends ConsumerWidget {
   }
 }
 
-/// A plain (non-reactive) row: symbol/name are static once built, so this
-/// widget never rebuilds on a price tick — only the [PriceCell] inside it
-/// does.
 class _LiveRow extends StatelessWidget {
   const _LiveRow({required this.stock});
 
