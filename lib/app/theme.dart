@@ -140,7 +140,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        toolbarHeight: 56,
+        toolbarHeight: 52,
         leadingWidth: 56,
         titleSpacing: 0,
         titleTextStyle: textTheme.titleLarge?.copyWith(

@@ -8,8 +8,9 @@ class AppHeaderIconButton extends StatelessWidget {
     this.child,
     this.onPressed,
     this.tooltip,
-    this.size = 44,
-    this.iconSize = 20,
+    this.size = 36,
+    this.iconSize = 18,
+    this.circular = false,
   }) : assert(icon != null || child != null);
 
   final IconData? icon;
@@ -18,6 +19,7 @@ class AppHeaderIconButton extends StatelessWidget {
   final String? tooltip;
   final double size;
   final double iconSize;
+  final bool circular;
 
   @override
   Widget build(BuildContext context) {
@@ -25,14 +27,18 @@ class AppHeaderIconButton extends StatelessWidget {
     final content =
         child ?? Icon(icon, size: iconSize, color: scheme.onSurface);
 
+    final shape = circular
+        ? CircleBorder(side: BorderSide(color: context.borderColor))
+        : RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+            side: BorderSide(color: context.borderColor),
+          );
+
     final button = Material(
       color: context.cardBg,
       elevation: 0,
       shadowColor: Colors.black.withValues(alpha: 0.06),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: context.borderColor),
-      ),
+      shape: shape,
       clipBehavior: Clip.antiAlias,
       child: onPressed == null
           ? SizedBox(

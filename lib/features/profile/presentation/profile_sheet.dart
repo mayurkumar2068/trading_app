@@ -288,11 +288,11 @@ class ProfileAvatarButton extends StatelessWidget {
       tooltip: AppStrings.tooltipProfile,
       onPressed: () => ProfileSheet.show(context),
       child: Container(
-        width: 28,
-        height: 28,
+        width: 24,
+        height: 24,
         decoration: BoxDecoration(
           color: AppColors.brandSoft,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AppColors.brand.withValues(alpha: 0.35)),
         ),
         alignment: Alignment.center,

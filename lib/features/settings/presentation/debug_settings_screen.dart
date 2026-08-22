@@ -15,7 +15,7 @@ class DebugSettingsScreen extends ConsumerWidget {
     final overall = rate * kSeedStocks.length;
 
     return Scaffold(
-      appBar: const AppPageAppBar(title: AppStrings.debugSettings),
+      appBar: AppPageAppBar(title: AppStrings.debugSettings),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [

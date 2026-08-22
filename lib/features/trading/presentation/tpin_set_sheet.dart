@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/app/theme.dart';
-import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/features/trading/application/tpin_controller.dart';
 import 'package:trading_app/features/trading/presentation/tpin_digit_input.dart';
 
@@ -56,10 +55,15 @@ class _TpinSetSheetState extends ConsumerState<TpinSetSheet> {
 
     if (ok) {
       HapticFeedback.lightImpact();
+      final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
           content: Text(AppStrings.tpinUpdated(maskedTpin(pin))),
         ),
       );

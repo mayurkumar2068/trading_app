@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/app/widgets/app_header_icon_button.dart';
 import 'package:trading_app/app/widgets/app_page_app_bar.dart';
+import 'package:trading_app/app/widgets/app_snackbar.dart';
 import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/constants.dart';
@@ -59,6 +60,69 @@ class WatchlistDetailScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (w.symbols.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: AppColors.brandSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(
+                    color: AppColors.brand.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: Icon(
+                        Icons.playlist_add_rounded,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.watchlistEmpty,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            AppStrings.watchlistEmptyBody,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: AppStrings.addStocks,
+                      onPressed: () =>
+                          SymbolPickerSheet.show(context, watchlistId: w.id),
+                      icon: const Icon(Icons.add_rounded),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (w.symbols.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -175,22 +239,15 @@ class _WatchlistRow extends ConsumerWidget {
         child: const Icon(Icons.delete_rounded, color: Colors.white),
       ),
       onDismissed: (_) {
-        ref
-            .read(watchlistControllerProvider.notifier)
-            .removeSymbol(watchlistId, symbol);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            content: Text(AppStrings.removedSymbol(symbol)),
-            action: SnackBarAction(
-              label: AppStrings.undo,
-              onPressed: () => ref
-                  .read(watchlistControllerProvider.notifier)
-                  .addSymbol(watchlistId, symbol),
-            ),
+        final container = ProviderScope.containerOf(context, listen: false);
+        final ctrl = container.read(watchlistControllerProvider.notifier);
+        ctrl.removeSymbol(watchlistId, symbol);
+        showAppSnackBar(
+          context,
+          message: AppStrings.removedSymbol(symbol),
+          action: SnackBarAction(
+            label: AppStrings.undo,
+            onPressed: () => ctrl.addSymbol(watchlistId, symbol),
           ),
         );
       },

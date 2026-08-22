@@ -11,13 +11,16 @@ class AppBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppHeaderIconButton(
+      size: 36,
+      iconSize: 16,
+      circular: true,
       tooltip: AppStrings.tooltipBack,
       onPressed: onPressed ?? () => context.pop(),
       child: Transform.translate(
-        offset: const Offset(1.5, 0),
+        offset: const Offset(1, 0),
         child: Icon(
           Icons.arrow_back_ios_new_rounded,
-          size: 18,
+          size: 16,
           color: Theme.of(context).colorScheme.onSurface,
         ),
       ),

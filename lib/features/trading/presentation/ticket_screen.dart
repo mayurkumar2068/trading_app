@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/app/widgets/app_page_app_bar.dart';
+import 'package:trading_app/app/widgets/app_snackbar.dart';
 import 'package:trading_app/app/widgets/direction_pill.dart';
 import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/app_strings.dart';
@@ -288,15 +289,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     if (!context.mounted) return;
     result.fold(
       (fill) => context.pushReplacement('/confirmation', extra: fill),
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          content: Text(failure.message),
-        ),
-      ),
+      (failure) => showAppSnackBar(context, message: failure.message),
     );
   }
 }

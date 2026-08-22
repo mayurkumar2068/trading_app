@@ -78,12 +78,232 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
+  Widget _buildPageSlide(_PageData p) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.xxxl),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.88),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                    boxShadow: [
+                      BoxShadow(
+                        color: p.accent.withValues(alpha: 0.18),
+                        blurRadius: 40,
+                        offset: const Offset(0, 16),
+                      ),
+                    ],
+                  ),
+                  child: Icon(p.icon, size: 64, color: p.accent),
+                ),
+                const SizedBox(height: AppSpacing.xxxl),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    '${p.step} · ${p.tag}',
+                    style: TextStyle(
+                      color: p.accent,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  p.title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                    height: 1.15,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  p.body,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: AppColors.inkMuted,
+                    height: 1.55,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTpinCard(_PageData page) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => setState(() {
+            _showTpinSetup = !_showTpinSetup;
+            _tpinError = null;
+          }),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      color: page.accent,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        AppStrings.tpinSetOptional,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      _showTpinSetup
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                    ),
+                  ],
+                ),
+                if (_showTpinSetup) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    AppStrings.tpinOnboardingHint(TpinController.defaultPin),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.inkMuted,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  TpinDigitInput(
+                    key: _tpinKey,
+                    autofocus: false,
+                    errorText: _tpinError,
+                    onChanged: (_) {
+                      if (_tpinError != null) {
+                        setState(() => _tpinError = null);
+                      }
+                    },
+                    onCompleted: (_) {},
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDots() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < _pages.length; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            width: i == _index ? 24 : 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: i == _index
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildPrimaryButton(_PageData page) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xxl,
+        AppSpacing.xl,
+        AppSpacing.xxl,
+        AppSpacing.lg,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: page.accent,
+            minimumSize: const Size.fromHeight(54),
+          ),
+          onPressed: () {
+            if (_index < _pages.length - 1) {
+              _page.nextPage(
+                duration: const Duration(milliseconds: 360),
+                curve: Curves.easeOutCubic,
+              );
+            } else {
+              _finish();
+            }
+          },
+          child: Text(
+            _index < _pages.length - 1
+                ? AppStrings.continueLabel
+                : AppStrings.getStarted,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooter(_PageData page, {required bool isLast}) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isLast) ...[
+          _buildTpinCard(page),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        _buildDots(),
+        _buildPrimaryButton(page),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final page = _pages[_index];
     final isLast = _index == _pages.length - 1;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final compactSlides = keyboardOpen && isLast;
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
           AnimatedContainer(
@@ -164,216 +384,38 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ),
                 Expanded(
-                  child: PageView.builder(
-                    controller: _page,
-                    itemCount: _pages.length,
-                    onPageChanged: (i) => setState(() {
-                      _index = i;
-                      _tpinError = null;
-                    }),
-                    itemBuilder: (context, i) {
-                      final p = _pages[i];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xxl,
-                        ),
-                        child: Column(
+                  child: compactSlides
+                      ? SingleChildScrollView(
+                          padding: EdgeInsets.only(
+                            bottom: MediaQuery.viewInsetsOf(context).bottom,
+                          ),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: _buildFooter(page, isLast: isLast),
+                        )
+                      : Column(
                           children: [
-                            const Spacer(flex: 2),
-                            Container(
-                              padding: const EdgeInsets.all(AppSpacing.xxxl),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.88),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.xl,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: p.accent.withValues(alpha: 0.18),
-                                    blurRadius: 40,
-                                    offset: const Offset(0, 16),
-                                  ),
-                                ],
-                              ),
-                              child: Icon(p.icon, size: 64, color: p.accent),
-                            ),
-                            const SizedBox(height: AppSpacing.xxxl),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.pill,
-                                ),
-                              ),
-                              child: Text(
-                                '${p.step} · ${p.tag}',
-                                style: TextStyle(
-                                  color: p.accent,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
-                                  letterSpacing: 0.4,
-                                ),
+                            Expanded(
+                              child: PageView.builder(
+                                controller: _page,
+                                itemCount: _pages.length,
+                                onPageChanged: (i) => setState(() {
+                                  _index = i;
+                                  _tpinError = null;
+                                }),
+                                itemBuilder: (context, i) {
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.xxl,
+                                    ),
+                                    child: _buildPageSlide(_pages[i]),
+                                  );
+                                },
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.lg),
-                            Text(
-                              p.title,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.headlineMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.ink,
-                                    height: 1.15,
-                                    letterSpacing: -0.6,
-                                  ),
-                            ),
-                            const SizedBox(height: AppSpacing.lg),
-                            Text(
-                              p.body,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyLarge
-                                  ?.copyWith(
-                                    color: AppColors.inkMuted,
-                                    height: 1.55,
-                                  ),
-                            ),
-                            const Spacer(flex: 3),
+                            _buildFooter(page, isLast: isLast),
                           ],
                         ),
-                      );
-                    },
-                  ),
-                ),
-                if (isLast) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xxl,
-                    ),
-                    child: Material(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () => setState(() {
-                          _showTpinSetup = !_showTpinSetup;
-                          _tpinError = null;
-                        }),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.lock_outline_rounded,
-                                    color: page.accent,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Expanded(
-                                    child: Text(
-                                      AppStrings.tpinSetOptional,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                  ),
-                                  Icon(
-                                    _showTpinSetup
-                                        ? Icons.expand_less_rounded
-                                        : Icons.expand_more_rounded,
-                                  ),
-                                ],
-                              ),
-                              if (_showTpinSetup) ...[
-                                const SizedBox(height: AppSpacing.sm),
-                                Text(
-                                  AppStrings.tpinOnboardingHint(
-                                    TpinController.defaultPin,
-                                  ),
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: AppColors.inkMuted),
-                                ),
-                                const SizedBox(height: AppSpacing.lg),
-                                TpinDigitInput(
-                                  key: _tpinKey,
-                                  autofocus: false,
-                                  errorText: _tpinError,
-                                  onChanged: (_) {
-                                    if (_tpinError != null) {
-                                      setState(() => _tpinError = null);
-                                    }
-                                  },
-                                  onCompleted: (_) {},
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < _pages.length; i++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: i == _index ? 24 : 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: i == _index
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xxl,
-                    AppSpacing.xl,
-                    AppSpacing.xxl,
-                    AppSpacing.lg,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: page.accent,
-                        minimumSize: const Size.fromHeight(54),
-                      ),
-                      onPressed: () {
-                        if (_index < _pages.length - 1) {
-                          _page.nextPage(
-                            duration: const Duration(milliseconds: 360),
-                            curve: Curves.easeOutCubic,
-                          );
-                        } else {
-                          _finish();
-                        }
-                      },
-                      child: Text(
-                        _index < _pages.length - 1
-                            ? AppStrings.continueLabel
-                            : AppStrings.getStarted,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                  ),
                 ),
               ],
             ),

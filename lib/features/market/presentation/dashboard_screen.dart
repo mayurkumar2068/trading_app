@@ -12,7 +12,6 @@ import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/features/market/application/market_providers.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
-import 'package:trading_app/features/market/presentation/widgets/live_candle_chart.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
 import 'package:trading_app/features/portfolio/application/sort_providers.dart';
 import 'package:trading_app/features/profile/presentation/profile_sheet.dart';
@@ -265,7 +264,6 @@ class _StockRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final quote = ref.watch(quoteProvider(symbol));
-    final candles = ref.watch(candlesProvider(symbol));
     if (quote == null) return const SizedBox.shrink();
 
     return PressableScale(
@@ -293,19 +291,6 @@ class _StockRow extends ConsumerWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                width: 64,
-                height: 36,
-                child: LiveCandleChart(
-                  candles: candles.length > 16
-                      ? candles.sublist(candles.length - 16)
-                      : candles,
-                  style: ChartStyle.line,
-                  height: 36,
-                  showLevelLabels: false,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
               PriceCell(symbol: symbol, dense: true),
             ],
           ),

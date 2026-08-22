@@ -75,6 +75,7 @@ abstract final class AppStrings {
   static String holdingCount(int count) =>
       '$count holding${count == 1 ? '' : 's'}';
   static String sharesAvg(int qty, String avgCost) => '$qty sh · avg $avgCost';
+  static String ltp(String formatted) => 'LTP $formatted';
 
   static const chartMode = 'Chart';
   static const candle = 'Candle';

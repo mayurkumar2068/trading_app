@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trading_app/app/motion.dart';
 import 'package:trading_app/app/theme.dart';
+import 'package:trading_app/app/widgets/app_header_icon_button.dart';
 import 'package:trading_app/app/widgets/app_page_app_bar.dart';
 import 'package:trading_app/app/widgets/fade_slide_in.dart';
 import 'package:trading_app/app/widgets/pressable_scale.dart';
@@ -20,7 +21,14 @@ class LivePricesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppPageAppBar(
         title: AppStrings.livePrices,
-        actions: const [ProfileAvatarButton()],
+        actions: [
+          AppHeaderIconButton(
+            icon: Icons.tune_rounded,
+            tooltip: AppStrings.debugSettings,
+            onPressed: () => context.push('/debug-settings'),
+          ),
+          const ProfileAvatarButton(),
+        ],
       ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(

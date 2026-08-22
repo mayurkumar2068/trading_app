@@ -12,6 +12,7 @@ import 'package:trading_app/app/widgets/pressable_scale.dart';
 import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/app_strings.dart';
 import 'package:trading_app/core/formatters.dart';
+import 'package:trading_app/features/market/presentation/widgets/flash_box.dart';
 import 'package:trading_app/features/portfolio/application/sort_providers.dart';
 import 'package:trading_app/features/portfolio/presentation/summary_header.dart';
 import 'package:trading_app/features/profile/presentation/profile_sheet.dart';
@@ -158,6 +159,31 @@ class _HoldingRow extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (view.quote != null)
+                      FlashBox(
+                        tickId: view.quote!.tickId,
+                        direction: view.quote!.direction,
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            AppStrings.ltp(
+                              AppFormatters.money(view.quote!.ltp),
+                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 4),
                     Text(
                       AppFormatters.money(view.currentValue),
                       style: Theme.of(context).textTheme.titleSmall,

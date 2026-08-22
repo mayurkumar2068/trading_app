@@ -156,15 +156,20 @@ class _RootShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: ModernBottomNav(
-        currentIndex: navigationShell.currentIndex,
-        items: _tabs,
-        onTap: (i) => navigationShell.goBranch(
-          i,
-          initialLocation: i == navigationShell.currentIndex,
-        ),
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
+        children: [
+          Expanded(child: navigationShell),
+          ModernBottomNav(
+            currentIndex: navigationShell.currentIndex,
+            items: _tabs,
+            onTap: (i) => navigationShell.goBranch(
+              i,
+              initialLocation: i == navigationShell.currentIndex,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,30 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/app/widgets/symbol_avatar.dart';
 import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/features/market/application/market_providers.dart';
-import 'package:trading_app/features/market/presentation/widgets/live_candle_chart.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
 
-class StockPickRow extends ConsumerWidget {
+class StockPickRow extends StatelessWidget {
   const StockPickRow({
     super.key,
     required this.stock,
     required this.isSelected,
     required this.onToggle,
-    this.showMiniChart = true,
   });
 
   final SeedStock stock;
   final bool isSelected;
   final VoidCallback onToggle;
-  final bool showMiniChart;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final candles = ref.watch(candlesProvider(stock.symbol));
-
+  Widget build(BuildContext context) {
     return Material(
       color: context.cardBg,
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -70,21 +63,7 @@ class StockPickRow extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (showMiniChart) ...[
-                SizedBox(
-                  width: 64,
-                  height: 36,
-                  child: LiveCandleChart(
-                    candles: candles.length > 16
-                        ? candles.sublist(candles.length - 16)
-                        : candles,
-                    style: ChartStyle.line,
-                    height: 36,
-                    showLevelLabels: false,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-              ],
+              const SizedBox(width: AppSpacing.sm),
               PriceCell(symbol: stock.symbol, dense: true),
             ],
           ),
