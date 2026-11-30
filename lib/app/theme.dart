@@ -14,21 +14,21 @@ class AppSpacing {
 
 class AppRadius {
   AppRadius._();
-  static const sm = 12.0;
-  static const md = 16.0;
-  static const lg = 20.0;
-  static const xl = 28.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 20.0;
   static const pill = 999.0;
 }
 
 class AppColors {
   AppColors._();
 
-  static const brand = Color(0xFF00D09C);
-  static const brandDark = Color(0xFF00E0A8);
-  static const brandDeep = Color(0xFF00B386);
-  static const brandInk = Color(0xFF003D32);
-  static const brandSoft = Color(0xFFE6FBF5);
+  static const brand = Color(0xFF387ED1);
+  static const brandDark = Color(0xFF6CA5EB);
+  static const brandDeep = Color(0xFF387ED1);
+  static const brandInk = Color(0xFF0B1E33);
+  static const brandSoft = Color(0xFFEAF3FF);
 
   static const ink = Color(0xFF191C27);
   static const inkMuted = Color(0xFF44475B);
@@ -51,13 +51,13 @@ class AppColors {
   static const gainSoftDark = Color(0xFF0C2A22);
   static const lossSoftDark = Color(0xFF2D1612);
 
-  static const surfaceLight = Color(0xFFF6F6F9);
+  static const surfaceLight = Color(0xFFF7F9FC);
   static const cardLight = Color(0xFFFFFFFF);
-  static const borderLight = Color(0xFFE8E8EE);
+  static const borderLight = Color(0xFFE5EAF1);
 
-  static const surfaceDark = Color(0xFF0E1118);
-  static const cardDark = Color(0xFF171B24);
-  static const borderDark = Color(0xFF2A3040);
+  static const surfaceDark = Color(0xFF0B111B);
+  static const cardDark = Color(0xFF111B2A);
+  static const borderDark = Color(0xFF23334A);
 
   static const avatarPalette = [
     Color(0xFF00B386),
