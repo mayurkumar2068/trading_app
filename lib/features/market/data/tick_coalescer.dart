@@ -11,12 +11,15 @@ class TickCoalescer {
   final Set<String> _dirty = {};
   bool _flushScheduled = false;
   int _frameId = 0;
+  bool _detached = false;
 
   void attach() {
+    _detached = false;
     feed.onTicks = _onTicks;
   }
 
   void _onTicks(Set<String> dirtySymbols) {
+    if (_detached) return;
     _dirty.addAll(dirtySymbols);
     _scheduleFlush();
   }
@@ -31,7 +34,7 @@ class TickCoalescer {
 
   void _flush() {
     _flushScheduled = false;
-    if (_dirty.isEmpty) return;
+    if (_detached || _dirty.isEmpty) return;
     _dirty.clear();
     _frameId++;
     onFlush(
@@ -40,6 +43,8 @@ class TickCoalescer {
   }
 
   void flushNow() {
+    if (_detached) return;
+    _dirty.clear();
     _frameId++;
     onFlush(
       MarketSnapshot(quotes: Map.unmodifiable(feed.latest), frameId: _frameId),
@@ -47,6 +52,8 @@ class TickCoalescer {
   }
 
   void detach() {
+    _detached = true;
+    _dirty.clear();
     feed.onTicks = null;
   }
 }
