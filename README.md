@@ -141,7 +141,7 @@ Folder layout: `lib/features/{market,watchlist,trading,portfolio}/` with `applic
 - Stock detail with live candle chart + pivot S/R levels
 - Order receipt screen, profile sheet, order history
 - Custom app icon (Android adaptive + iOS)
-- 26 passing tests, `flutter analyze` clean
+- Automated coverage for money arithmetic, order validation, holdings lifecycle, market feed behavior, and widget rebuild isolation
 
 ---
 
