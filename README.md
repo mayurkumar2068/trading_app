@@ -26,7 +26,7 @@ flutter run
 No code generation, no extra setup — runs as-is on iOS/Android simulators.
 
 ```bash
-flutter test    # 26 automated tests
+flutter test    # 28 automated tests
 ```
 
 ---
@@ -129,7 +129,7 @@ Folder layout: `lib/features/{market,watchlist,trading,portfolio}/` with `applic
 | Money arithmetic + 1000-op fuzz | `test/core/money_test.dart` |
 | Order validation (balance, qty, edge cases) | `test/features/trading/domain/order_validator_test.dart` |
 | Holdings avg-cost buy/sell lifecycle | `test/features/portfolio/application/holdings_controller_test.dart` |
-| Feed determinism + price bands | `test/features/market/data/market_feed_test.dart` |
+| Feed determinism, price bands, stress tick volume and runtime rate changes | `test/features/market/data/market_feed_test.dart` |
 | Rebuild isolation (one symbol tick ≠ other row rebuild) | `test/widget/rebuild_count_test.dart` |
 | App boot smoke | `test/widget_test.dart` |
 
