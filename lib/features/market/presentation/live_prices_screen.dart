@@ -5,7 +5,6 @@ import 'package:trading_app/app/theme.dart';
 import 'package:trading_app/app/widgets/app_header_icon_button.dart';
 import 'package:trading_app/app/widgets/app_page_app_bar.dart';
 import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/formatters.dart';
 import 'package:trading_app/features/market/application/market_providers.dart';
 import 'package:trading_app/features/market/presentation/widgets/price_cell.dart';
 import 'package:trading_app/features/profile/presentation/profile_sheet.dart';
@@ -103,15 +102,7 @@ class LivePricesScreen extends ConsumerWidget {
                 ),
                 const Spacer(),
                 Text(
-                  'LTP',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: 66),
-                Text(
-                  'CHANGE',
+                  'LTP / CHANGE',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
