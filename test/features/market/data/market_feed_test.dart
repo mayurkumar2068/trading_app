@@ -27,6 +27,41 @@ void main() {
       }
     });
 
+    test('stress mode emits the configured aggregate tick volume', () {
+      final feed = MarketFeed(seed: 42, ticksPerSecondPerStock: 5);
+      Set<String>? dirtySymbols;
+      var callbacks = 0;
+      feed.onTicks = (dirty) {
+        callbacks++;
+        dirtySymbols = dirty;
+      };
+
+      feed.catchUp(const Duration(seconds: 2));
+      feed.pause();
+
+      final totalTicks = feed.latest.values.fold<int>(
+        0,
+        (sum, quote) => sum + quote.tickId,
+      );
+      expect(totalTicks, 100, reason: '5 ticks × 10 stocks × 2 seconds');
+      expect(callbacks, 1);
+      expect(dirtySymbols, isNotEmpty);
+    });
+
+    test('tick rate can be changed without replacing the feed', () {
+      final feed = MarketFeed(seed: 17, ticksPerSecondPerStock: 1);
+      feed.ticksPerSecondPerStock = 10;
+
+      feed.catchUp(const Duration(seconds: 1));
+      feed.pause();
+
+      final totalTicks = feed.latest.values.fold<int>(
+        0,
+        (sum, quote) => sum + quote.tickId,
+      );
+      expect(totalTicks, 100);
+    });
+
     test('different seeds diverge', () {
       final feedA = MarketFeed(seed: 1);
       final feedB = MarketFeed(seed: 2);
