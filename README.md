@@ -78,7 +78,7 @@ Defined in `lib/core/constants.dart`.
 
 | Layer | Choice |
 |--------|--------|
-| UI | Flutter (Material 3), Groww-inspired theme |
+| UI | Flutter (Material 3), Zerodha Kite-inspired compact market UI |
 | State | Riverpod 2 — granular `.select()` rebuilds |
 | Navigation | go_router — shell tabs + deep links |
 | Persistence | `shared_preferences` behind `KeyValueStore` |
@@ -155,4 +155,4 @@ Folder layout: `lib/features/{market,watchlist,trading,portfolio}/` with `applic
 
 ## Author
 
-**Mayur Bobade** — submitted for 021 Trading App Flutter Assignment (Naukri / DHLLP), deadline 25 Aug 2026.
+**Mayur Bobade** — submitted for 021 Trading App Flutter Assignment (Naukri / DHLLP), deadline 04 Dec 2026.
